@@ -21,8 +21,8 @@ import type {
 const OWNER = 'microsoft';
 const REPO = 'TypeScript';
 const DUPLICATE_LABEL = 'Duplicate';
-const TARGET_QUERIES = 150;
-const DEV_COUNT = 50;
+const TARGET_QUERIES = 120;
+const DEV_COUNT = 40;
 const MIN_DISTRACTORS_PER_QUERY = 1000;
 const STRATIFIED_BUCKETS = 12;
 const PAGES_PER_BUCKET = 3; // 12 * 3 * 100 = up to 3,600 stratified issues + originals
