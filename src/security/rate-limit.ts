@@ -88,4 +88,19 @@ function currentUtcDate(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+/**
+ * Extracts client IP on Vercel: first x-forwarded-for value, then x-real-ip,
+ * then falls back to "unknown" (all "unknown" callers share one rate-limit bucket).
+ */
+export function extractClientIp(headers: Headers): string {
+  const fwd = headers.get('x-forwarded-for');
+  if (fwd) {
+    const first = fwd.split(',')[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
+  return 'unknown';
+}
+
 export const globalEndpointGuard = new EndpointGuard();

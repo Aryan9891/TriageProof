@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EndpointGuard } from '@/security/rate-limit';
+import { EndpointGuard, extractClientIp } from '@/security/rate-limit';
 import type { TriageResult } from '@/types/triage';
 
 const dummyResult = {
@@ -35,5 +35,17 @@ describe('EndpointGuard', () => {
     guard.setCachedResult(dummyResult.issueUrl, dummyResult, 1000);
     expect(guard.getCachedResult(dummyResult.issueUrl, 4000)?.runId).toBe('run-1');
     expect(guard.getCachedResult(dummyResult.issueUrl, 7000)).toBeNull();
+  });
+
+  it('extracts client IP from x-forwarded-for, x-real-ip, or falls back to shared unknown bucket', () => {
+    expect(extractClientIp(new Headers({ 'x-forwarded-for': '203.0.113.1, 10.0.0.1' }))).toBe(
+      '203.0.113.1',
+    );
+    expect(extractClientIp(new Headers({ 'x-real-ip': '198.51.100.2' }))).toBe('198.51.100.2');
+    expect(extractClientIp(new Headers())).toBe('unknown');
+
+    const guard = new EndpointGuard({ perIpMaxRequests: 1, perIpWindowMs: 60_000 });
+    expect(guard.checkIpRateLimit(extractClientIp(new Headers()), 1000).allowed).toBe(true);
+    expect(guard.checkIpRateLimit(extractClientIp(new Headers()), 2000).allowed).toBe(false);
   });
 });

@@ -3,7 +3,7 @@ import { GitHubApiError, GitHubClient } from '@/github/client';
 import { fetchIssueTemplates } from '@/github/templates';
 import { GeminiLLMClient } from '@/llm/client';
 import { runTriageOrchestrator } from '@/orchestrator/runner';
-import { globalEndpointGuard } from '@/security/rate-limit';
+import { extractClientIp, globalEndpointGuard } from '@/security/rate-limit';
 import { InvalidIssueUrlError, parseGitHubIssueUrl } from '@/security/url-guard';
 import { TriageRequestSchema } from '@/types/schemas';
 import type { TraceEvent, TriagePoolCandidate } from '@/types/triage';
@@ -12,14 +12,8 @@ export const maxDuration = 60;
 
 const sharedGeminiClient = new GeminiLLMClient({ maxRetries: 1, baseDelayMs: 300 });
 
-function getClientIp(req: NextRequest): string {
-  const fwd = req.headers.get('x-forwarded-for');
-  if (fwd) return fwd.split(',')[0].trim();
-  return req.headers.get('x-real-ip') ?? 'unknown';
-}
-
 export async function POST(req: NextRequest) {
-  const ip = getClientIp(req);
+  const ip = extractClientIp(req.headers);
   const ipCheck = globalEndpointGuard.checkIpRateLimit(ip);
   if (!ipCheck.allowed) {
     return NextResponse.json(
