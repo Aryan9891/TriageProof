@@ -28,7 +28,15 @@ function main() {
 
   const devQueries = splits.queries.filter((q) => q.split === 'dev');
   console.log(`Evaluating BM25 + Rule Baseline on DEV split (${devQueries.length} queries)...`);
-  console.log(`Pool size: ${splits.poolCount} (${splits.poolDateRange.earliest} to ${splits.poolDateRange.latest})`);
+  console.log(
+    `Pool size: ${splits.poolStats.totalPoolCount} (${splits.poolStats.poolDateRange.earliest} to ${splits.poolStats.poolDateRange.latest})`,
+  );
+  console.log(
+    `Per-query pool: min=${splits.poolStats.perQueryCandidatePool.min}, median=${splits.poolStats.perQueryCandidatePool.median}, max=${splits.poolStats.perQueryCandidatePool.max}`,
+  );
+  console.log(
+    `Chance-level Recall@1=${(splits.poolStats.chanceRecallAt1 * 100).toFixed(3)}%, Recall@3=${(splits.poolStats.chanceRecallAt3 * 100).toFixed(3)}%`,
+  );
 
   // Verify zero leakage before running
   let leakCount = 0;

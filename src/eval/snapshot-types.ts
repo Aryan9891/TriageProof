@@ -2,10 +2,7 @@ export interface SnapshotIssue {
   number: number;
   title: string;
   body: string;
-  state: 'open' | 'closed';
-  labels: string[];
   createdAt: string;
-  closedAt: string | null;
   htmlUrl: string;
 }
 
@@ -16,6 +13,7 @@ export interface DuplicateQueryMeta {
   groundTruthOriginalNumber: number;
   originalCreatedAt: string;
   pointerSource: 'comment' | 'timeline';
+  candidatePoolSize: number;
   split: 'dev' | 'test';
 }
 
@@ -28,13 +26,21 @@ export interface SanitizedQueryIssue {
   comments: Array<{ id: number; body: string; createdAt: string }>;
 }
 
+export interface PoolStats {
+  totalPoolCount: number;
+  poolDateRange: { earliest: string; latest: string };
+  perQueryCandidatePool: { min: number; median: number; max: number };
+  chanceRecallAt1: number;
+  chanceRecallAt3: number;
+}
+
 export interface SplitsFile {
   repo: string;
   license: string;
   seed: number;
   createdAt: string;
-  poolCount: number;
-  poolDateRange: { earliest: string; latest: string };
+  rawValidPairsBeforePoolFilter: number;
+  poolStats: PoolStats;
   devCount: number;
   testCount: number;
   queries: DuplicateQueryMeta[];
