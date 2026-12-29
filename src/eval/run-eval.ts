@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import {
+  DEFAULT_GEMINI_MODEL,
   GeminiLLMClient,
   LLMError,
   type GenerateStructuredParams,
@@ -10,6 +11,7 @@ import {
 import { checkPoolItemLeakage, checkQueryLeakage } from '@/eval/leakage';
 import { percentile, wilsonInterval } from '@/eval/metrics';
 import type { SnapshotFile, SplitsFile } from '@/eval/snapshot-types';
+import { acquireTestRunLock, computePromptConfigHash } from '@/eval/test-lock';
 import { runTriageOrchestrator } from '@/orchestrator/runner';
 import type { TriageResult } from '@/types/triage';
 import type { IssueCategory } from '@/agents/baseline';
@@ -18,6 +20,7 @@ const SNAPSHOT_PATH = path.resolve(process.cwd(), 'data', 'snapshot.json');
 const SPLITS_PATH = path.resolve(process.cwd(), 'data', 'splits.json');
 const CACHE_ROOT = path.resolve(process.cwd(), 'data', 'eval-cache');
 const DAILY_USAGE_PATH = path.join(CACHE_ROOT, 'daily-usage.json');
+const TEST_LOCK_PATH = path.resolve(process.cwd(), 'data', 'test-run.lock');
 
 const DAILY_SAFE_CALL_CAP = 450; // 500 RPD limit - 50 reserve
 const MIN_INTERVAL_MS = 5100; // <= 12 RPM (under 15 RPM limit)
@@ -119,6 +122,31 @@ function mapRepoLabelsToCategory(labels: string[]): IssueCategory | null {
 async function main() {
   const splitArgIdx = process.argv.indexOf('--split');
   const split = splitArgIdx !== -1 && process.argv[splitArgIdx + 1] === 'test' ? 'test' : 'dev';
+  const forceRerun = process.argv.includes('--force-rerun');
+
+  const promptConfigHash = computePromptConfigHash(process.cwd(), {
+    model: DEFAULT_GEMINI_MODEL,
+    dailySafeCallCap: DAILY_SAFE_CALL_CAP,
+    minIntervalMs: MIN_INTERVAL_MS,
+  });
+
+  let forcedRerunRecorded = false;
+  if (split === 'test') {
+    const lockRes = acquireTestRunLock({
+      lockPath: TEST_LOCK_PATH,
+      promptConfigHash,
+      model: DEFAULT_GEMINI_MODEL,
+      forceRerun,
+    });
+    if (!lockRes.allowed) {
+      console.error(lockRes.reason);
+      process.exit(1);
+    }
+    forcedRerunRecorded = lockRes.lock.forcedRerun;
+    console.log(
+      `Test split lock acquired (${TEST_LOCK_PATH}) | hash=${promptConfigHash} | forcedRerun=${forcedRerunRecorded}`,
+    );
+  }
 
   if (!fs.existsSync(SNAPSHOT_PATH) || !fs.existsSync(SPLITS_PATH)) {
     console.error('Missing data/snapshot.json or data/splits.json. Run fetch-snapshot.ts first.');
@@ -252,6 +280,8 @@ async function main() {
   const clsCI = wilsonInterval(clsCorrect, clsTotal);
   const summary = {
     split,
+    promptConfigHash,
+    forcedRerun: forcedRerunRecorded,
     evaluatedQueries: n,
     totalSplitQueries: queries.length,
     recallAt1: { count: r1, total: n, ...r1CI },
