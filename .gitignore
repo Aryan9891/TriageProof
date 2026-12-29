@@ -36,6 +36,11 @@ yarn-error.log*
 # vercel
 .vercel
 
+# evaluation raw data & local caches (never commit raw issue text)
+data/snapshot.json
+data/eval-cache/
+data/fetch-cache/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
