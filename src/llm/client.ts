@@ -2,12 +2,19 @@ import { GoogleGenAI } from '@google/genai';
 import type { z } from 'zod';
 
 export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+export const TRANSIENT_RETRY_DELAYS_MS = [2000, 6000, 15000] as const;
 
 export class LLMError extends Error {
   constructor(
     message: string,
-    public readonly code: 'QUOTA_EXCEEDED' | 'TIMEOUT' | 'MALFORMED_OUTPUT' | 'CIRCUIT_OPEN' | 'API_ERROR',
+    public readonly code:
+      | 'QUOTA_EXCEEDED'
+      | 'TIMEOUT'
+      | 'MALFORMED_OUTPUT'
+      | 'CIRCUIT_OPEN'
+      | 'API_ERROR',
     public readonly status?: number,
+    public readonly retriesUsed = 0,
   ) {
     super(message);
     this.name = 'LLMError';
@@ -26,95 +33,136 @@ export interface GenerateStructuredResult<T> {
   data: T;
   tokensUsed: number;
   repaired: boolean;
+  retriesUsed: number;
 }
 
 export interface LLMClient {
   generateStructured<T>(params: GenerateStructuredParams<T>): Promise<GenerateStructuredResult<T>>;
 }
 
+export type RawGenerateFn = (params: {
+  model: string;
+  contents: string;
+  systemInstruction: string;
+}) => Promise<{ text: string; tokensUsed: number }>;
+
 export interface GeminiClientOptions {
   apiKey?: string;
   model?: string;
-  maxRetries?: number;
-  baseDelayMs?: number;
+  /** Max retries for transient 5xx (503, 500, 502, 504). Default: 3. */
+  maxTransientRetries?: number;
+  /** Backoff schedule in ms for transient 5xx retries. Default: [2000, 6000, 15000]. */
+  retryDelaysMs?: readonly number[];
+  /** Max jitter added to each retry backoff in ms. Default: 400. */
+  maxJitterMs?: number;
+  /** Consecutive 429/5xx failures before opening circuit breaker. Default: 5. */
   circuitBreakerThreshold?: number;
+  /** Circuit breaker open duration in ms. Default: 60000. */
   circuitCooldownMs?: number;
+  /** Hook called before every underlying API attempt (including retries). */
+  onBeforeAttempt?: (info: { schemaName: string; attempt: number }) => Promise<void> | void;
+  /** Optional custom generator for unit testing retry/circuit-breaker logic. */
+  generateFn?: RawGenerateFn;
 }
 
 export class GeminiLLMClient implements LLMClient {
   private readonly ai: GoogleGenAI | null;
+  private readonly generateFn: RawGenerateFn | null;
   private readonly model: string;
-  private readonly maxRetries: number;
-  private readonly baseDelayMs: number;
+  private readonly maxTransientRetries: number;
+  private readonly retryDelaysMs: readonly number[];
+  private readonly maxJitterMs: number;
   private readonly cbThreshold: number;
   private readonly cbCooldownMs: number;
+  private readonly onBeforeAttempt?: GeminiClientOptions['onBeforeAttempt'];
 
-  private consecutiveQuotaErrors = 0;
+  private consecutiveFailures = 0;
   private circuitOpenUntil = 0;
 
   constructor(options: GeminiClientOptions = {}) {
     const key = options.apiKey ?? process.env.GEMINI_API_KEY;
     this.ai = key ? new GoogleGenAI({ apiKey: key }) : null;
+    this.generateFn = options.generateFn ?? null;
     this.model = options.model ?? DEFAULT_GEMINI_MODEL;
-    this.maxRetries = options.maxRetries ?? 2;
-    this.baseDelayMs = options.baseDelayMs ?? 400;
-    this.cbThreshold = options.circuitBreakerThreshold ?? 2;
-    this.cbCooldownMs = options.circuitCooldownMs ?? 60000;
+    this.maxTransientRetries = options.maxTransientRetries ?? 3;
+    this.retryDelaysMs = options.retryDelaysMs ?? TRANSIENT_RETRY_DELAYS_MS;
+    this.maxJitterMs = options.maxJitterMs ?? 400;
+    this.cbThreshold = options.circuitBreakerThreshold ?? 5;
+    this.cbCooldownMs = options.circuitCooldownMs ?? 60_000;
+    this.onBeforeAttempt = options.onBeforeAttempt;
   }
 
   isConfigured(): boolean {
-    return this.ai !== null;
+    return this.ai !== null || this.generateFn !== null;
+  }
+
+  getCircuitState(): { open: boolean; consecutiveFailures: number; threshold: number } {
+    return {
+      open: Date.now() < this.circuitOpenUntil,
+      consecutiveFailures: this.consecutiveFailures,
+      threshold: this.cbThreshold,
+    };
   }
 
   private checkCircuit(): void {
     if (Date.now() < this.circuitOpenUntil) {
-      throw new LLMError('Circuit breaker is open after repeated 429/503 responses.', 'CIRCUIT_OPEN', 503);
+      throw new LLMError(
+        `Circuit breaker open after ${this.consecutiveFailures} consecutive failures.`,
+        'CIRCUIT_OPEN',
+        503,
+      );
     }
   }
 
-  private recordQuotaFailure(): void {
-    this.consecutiveQuotaErrors++;
-    if (this.consecutiveQuotaErrors >= this.cbThreshold) {
+  private recordFailure(): void {
+    this.consecutiveFailures++;
+    if (this.consecutiveFailures >= this.cbThreshold) {
       this.circuitOpenUntil = Date.now() + this.cbCooldownMs;
     }
   }
 
   private recordSuccess(): void {
-    this.consecutiveQuotaErrors = 0;
+    this.consecutiveFailures = 0;
     this.circuitOpenUntil = 0;
   }
 
   async generateStructured<T>(
     params: GenerateStructuredParams<T>,
   ): Promise<GenerateStructuredResult<T>> {
-    if (!this.ai) {
+    if (!this.isConfigured()) {
       throw new LLMError('GEMINI_API_KEY is not configured.', 'QUOTA_EXCEEDED', 503);
     }
     this.checkCircuit();
 
-    const timeoutMs = params.timeoutMs ?? 8000;
+    const timeoutMs = params.timeoutMs ?? 15_000;
+    let retriesUsed = 0;
+    let usedShort429Retry = false;
     let lastErr: unknown;
 
-    for (let attempt = 0; attempt <= this.maxRetries; attempt++) {
+    for (let attempt = 0; ; attempt++) {
+      this.checkCircuit();
+      if (this.onBeforeAttempt) {
+        await this.onBeforeAttempt({ schemaName: params.schemaName, attempt });
+      }
+
       try {
-        const raw = await this.callWithTimeout(
-          params.systemPrompt,
-          params.userPrompt,
-          timeoutMs,
-        );
+        const raw = await this.callWithTimeout(params.systemPrompt, params.userPrompt, timeoutMs);
         this.recordSuccess();
 
         const parsed = parseAndValidateJson(raw.text, params.schema);
         if (parsed.ok) {
-          return { data: parsed.data, tokensUsed: raw.tokensUsed, repaired: false };
+          return { data: parsed.data, tokensUsed: raw.tokensUsed, repaired: false, retriesUsed };
         }
 
         // Single-pass JSON repair
+        if (this.onBeforeAttempt) {
+          await this.onBeforeAttempt({ schemaName: `${params.schemaName}:repair`, attempt: 0 });
+        }
         const repairPrompt = `Fix the following malformed JSON so it strictly matches the required schema (${params.schemaName}). Return ONLY valid JSON, no markdown.\n\nError: ${parsed.error}\n\nMalformed output:\n${raw.text.slice(0, 2500)}`;
         const repairedRaw = await this.callWithTimeout(
           'You repair malformed JSON into valid JSON matching the user schema. Output JSON only.',
           repairPrompt,
-          Math.min(timeoutMs, 5000),
+          Math.min(timeoutMs, 8000),
         );
         const repairedParsed = parseAndValidateJson(repairedRaw.text, params.schema);
         if (repairedParsed.ok) {
@@ -122,42 +170,69 @@ export class GeminiLLMClient implements LLMClient {
             data: repairedParsed.data,
             tokensUsed: raw.tokensUsed + repairedRaw.tokensUsed,
             repaired: true,
+            retriesUsed,
           };
         }
 
         throw new LLMError(
           `Malformed model output after repair: ${repairedParsed.error}`,
           'MALFORMED_OUTPUT',
+          undefined,
+          retriesUsed,
         );
       } catch (err) {
         lastErr = err;
         if (err instanceof LLMError && (err.code === 'MALFORMED_OUTPUT' || err.code === 'CIRCUIT_OPEN')) {
           throw err;
         }
+
         const status = extractHttpStatus(err);
-        if (status === 429 || status === 503) {
-          this.recordQuotaFailure();
-          if (Date.now() < this.circuitOpenUntil) {
-            throw new LLMError(`Gemini ${status} tripped circuit breaker.`, 'QUOTA_EXCEEDED', status);
+
+        // 429 / quota: never retry in a loop; honor short Retry-After < 30s once, otherwise stop
+        if (status === 429 || (err instanceof LLMError && err.code === 'QUOTA_EXCEEDED')) {
+          this.recordFailure();
+          const retryAfterSec = extractRetryAfterSec(err);
+          if (!usedShort429Retry && retryAfterSec !== undefined && retryAfterSec > 0 && retryAfterSec < 30) {
+            usedShort429Retry = true;
+            retriesUsed++;
+            await new Promise((r) => setTimeout(r, retryAfterSec * 1000));
+            continue;
           }
+          throw new LLMError(
+            `Gemini 429 rate limit / quota exceeded`,
+            'QUOTA_EXCEEDED',
+            429,
+            retriesUsed,
+          );
         }
-        if (attempt < this.maxRetries) {
-          const jitter = Math.floor(Math.random() * 150);
-          const delay = this.baseDelayMs * 2 ** attempt + jitter;
-          await new Promise((r) => setTimeout(r, delay));
+
+        // 503 and other transient 5xx: up to maxTransientRetries (3) with backoff + jitter
+        const isTransient5xx = status !== undefined && status >= 500 && status < 600;
+        if (isTransient5xx && attempt < this.maxTransientRetries) {
+          this.recordFailure();
+          const base = this.retryDelaysMs[Math.min(attempt, this.retryDelaysMs.length - 1)] ?? 2000;
+          const jitter = this.maxJitterMs > 0 ? Math.floor(Math.random() * this.maxJitterMs) : 0;
+          retriesUsed++;
+          await new Promise((r) => setTimeout(r, base + jitter));
+          continue;
         }
+
+        if (isTransient5xx) {
+          this.recordFailure();
+        }
+        break;
       }
     }
 
-    if (lastErr instanceof LLMError) throw lastErr;
-    const status = extractHttpStatus(lastErr);
-    if (status === 429 || status === 503) {
-      throw new LLMError(`Gemini API ${status}`, 'QUOTA_EXCEEDED', status);
+    if (lastErr instanceof LLMError) {
+      throw new LLMError(lastErr.message, lastErr.code, lastErr.status, retriesUsed);
     }
+    const status = extractHttpStatus(lastErr);
     throw new LLMError(
       lastErr instanceof Error ? lastErr.message : String(lastErr),
       'API_ERROR',
       status,
+      retriesUsed,
     );
   }
 
@@ -166,10 +241,6 @@ export class GeminiLLMClient implements LLMClient {
     userPrompt: string,
     timeoutMs: number,
   ): Promise<{ text: string; tokensUsed: number }> {
-    if (!this.ai) {
-      throw new LLMError('GEMINI_API_KEY is not configured.', 'QUOTA_EXCEEDED', 503);
-    }
-
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeoutPromise = new Promise<never>((_resolve, reject) => {
       timer = setTimeout(() => {
@@ -177,25 +248,33 @@ export class GeminiLLMClient implements LLMClient {
       }, timeoutMs);
     });
 
-    try {
-      const response = await Promise.race([
-        this.ai.models.generateContent({
+    const work = this.generateFn
+      ? this.generateFn({
           model: this.model,
           contents: userPrompt,
-          config: {
-            systemInstruction: systemPrompt,
-            responseMimeType: 'application/json',
-            temperature: 0.1,
-          },
-        }),
-        timeoutPromise,
-      ]);
+          systemInstruction: systemPrompt,
+        })
+      : (async () => {
+          if (!this.ai) {
+            throw new LLMError('GEMINI_API_KEY is not configured.', 'QUOTA_EXCEEDED', 503);
+          }
+          const response = await this.ai.models.generateContent({
+            model: this.model,
+            contents: userPrompt,
+            config: {
+              systemInstruction: systemPrompt,
+              responseMimeType: 'application/json',
+              temperature: 0.1,
+            },
+          });
+          const text = response.text ?? '';
+          const usage = response.usageMetadata;
+          const tokensUsed = (usage?.promptTokenCount ?? 0) + (usage?.candidatesTokenCount ?? 0);
+          return { text, tokensUsed };
+        })();
 
-      const text = response.text ?? '';
-      const usage = response.usageMetadata;
-      const tokensUsed =
-        (usage?.promptTokenCount ?? 0) + (usage?.candidatesTokenCount ?? 0);
-      return { text, tokensUsed };
+    try {
+      return await Promise.race([work, timeoutPromise]);
     } finally {
       if (timer) clearTimeout(timer);
     }
@@ -241,6 +320,17 @@ function extractHttpStatus(err: unknown): number | undefined {
   if (err instanceof Error) {
     if (/\b429\b/.test(err.message)) return 429;
     if (/\b503\b/.test(err.message)) return 503;
+    if (/\b502\b/.test(err.message)) return 502;
+    if (/\b504\b/.test(err.message)) return 504;
+    if (/\b500\b/.test(err.message)) return 500;
+  }
+  return undefined;
+}
+
+function extractRetryAfterSec(err: unknown): number | undefined {
+  if (typeof err === 'object' && err !== null) {
+    const rec = err as Record<string, unknown>;
+    if (typeof rec.retryAfterSec === 'number') return rec.retryAfterSec;
   }
   return undefined;
 }

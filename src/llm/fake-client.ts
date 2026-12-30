@@ -79,6 +79,7 @@ export class FakeLLMClient implements LLMClient {
       data: parsed.data,
       tokensUsed: this.tokensPerCall,
       repaired: false,
+      retriesUsed: 0,
     };
   }
 }

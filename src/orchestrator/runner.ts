@@ -179,8 +179,9 @@ export async function runTriageOrchestrator(input: OrchestratorInput): Promise<T
         return {
           classification: res.result,
           tokensUsed: res.tokensUsed,
-          status: 'ok' as TraceStatus,
-          detail: `Classified as ${res.result.category}${res.repaired ? ' (repaired JSON)' : ''}`,
+          retriesUsed: res.retriesUsed,
+          status: (res.retriesUsed > 0 ? 'retry' : 'ok') as TraceStatus,
+          detail: `Classified as ${res.result.category}${res.repaired ? ' (repaired JSON)' : ''}${res.retriesUsed > 0 ? ` (after ${res.retriesUsed} retries)` : ''}`,
           ms: performance.now() - t0,
         };
       } catch (err) {
@@ -192,6 +193,7 @@ export async function runTriageOrchestrator(input: OrchestratorInput): Promise<T
         return {
           classification: fallback,
           tokensUsed: 0,
+          retriesUsed: err instanceof LLMError ? err.retriesUsed : 0,
           status: 'fallback' as TraceStatus,
           detail: `LLM failed; rule fallback -> ${fallback.category}`,
           ms: performance.now() - t0,
@@ -202,6 +204,7 @@ export async function runTriageOrchestrator(input: OrchestratorInput): Promise<T
     return {
       classification: fallback,
       tokensUsed: 0,
+      retriesUsed: 0,
       status: 'fallback' as TraceStatus,
       detail: `Baseline rule classification -> ${fallback.category}`,
       ms: performance.now() - t0,
@@ -238,6 +241,7 @@ export async function runTriageOrchestrator(input: OrchestratorInput): Promise<T
   );
 
   // Step 4: Duplicate Re-ranker
+  let llmRetriesTotal = clsOut.retriesUsed;
   let duplicates: DuplicateCandidate[] = fallbackDuplicatesFromBM25(bm25Out.hits);
   if (
     ctx.mode === 'llm' &&
@@ -257,17 +261,19 @@ export async function runTriageOrchestrator(input: OrchestratorInput): Promise<T
         Math.min(25000, remainingTimeMs()),
       );
       duplicates = reranked.duplicates;
+      llmRetriesTotal += reranked.retriesUsed;
       recordTrace(
         ctx,
         'duplicate-finder',
         'llm_rerank',
-        'ok',
+        reranked.retriesUsed > 0 ? 'retry' : 'ok',
         performance.now() - t0,
-        `Re-ranked top ${duplicates.length} candidates`,
+        `Re-ranked top ${duplicates.length} candidates${reranked.retriesUsed > 0 ? ` (after ${reranked.retriesUsed} retries)` : ''}`,
         reranked.tokensUsed,
         input.onTrace,
       );
     } catch (err) {
+      if (err instanceof LLMError) llmRetriesTotal += err.retriesUsed;
       if (isFallbackTrigger(err)) {
         ctx.mode = 'baseline';
         ctx.fallbackReason = `LLM unavailable: baseline mode (${err instanceof Error ? err.message : String(err)})`;
@@ -405,7 +411,7 @@ export async function runTriageOrchestrator(input: OrchestratorInput): Promise<T
       totalLatencyMs: Date.now() - startedAtMs,
       tokensUsed: ctx.usedTokens,
       stepsUsed: ctx.usedSteps,
-      retriesUsed,
+      retriesUsed: retriesUsed + llmRetriesTotal,
     },
     trace: ctx.trace,
   };

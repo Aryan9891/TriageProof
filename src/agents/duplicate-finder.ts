@@ -15,9 +15,9 @@ export async function runDuplicateRerankerAgent(
   bm25Hits: BM25Hit[],
   poolByNumber: Map<number, TriagePoolCandidate>,
   timeoutMs: number,
-): Promise<{ duplicates: DuplicateCandidate[]; tokensUsed: number; repaired: boolean }> {
+): Promise<{ duplicates: DuplicateCandidate[]; tokensUsed: number; repaired: boolean; retriesUsed: number }> {
   if (bm25Hits.length === 0) {
-    return { duplicates: [], tokensUsed: 0, repaired: false };
+    return { duplicates: [], tokensUsed: 0, repaired: false, retriesUsed: 0 };
   }
 
   const topCandidates = bm25Hits.slice(0, 50);
@@ -91,6 +91,7 @@ export async function runDuplicateRerankerAgent(
     duplicates: duplicates.slice(0, 3),
     tokensUsed: res.tokensUsed,
     repaired: res.repaired,
+    retriesUsed: res.retriesUsed ?? 0,
   };
 }
 

@@ -61,18 +61,12 @@ function saveDailyUsage(usage: DailyUsage): void {
   fs.writeFileSync(DAILY_USAGE_PATH, JSON.stringify(usage, null, 2));
 }
 
-class PacedResumableLLM implements LLMClient {
+class PacedBudgetTracker {
   private lastCallAtMs = 0;
-  public readonly callTokenLog: Array<{ timestampMs: number; schemaName: string; tokensUsed: number }> = [];
 
-  constructor(
-    private readonly inner: GeminiLLMClient,
-    private usage: DailyUsage,
-  ) {}
+  constructor(private usage: DailyUsage) {}
 
-  async generateStructured<T>(
-    params: GenerateStructuredParams<T>,
-  ): Promise<GenerateStructuredResult<T>> {
+  async beforeAttempt(info: { schemaName: string; attempt: number }): Promise<void> {
     const today = new Date().toISOString().slice(0, 10);
     if (this.usage.dateUtc !== today) {
       this.usage = { dateUtc: today, callsUsed: 0 };
@@ -89,7 +83,29 @@ class PacedResumableLLM implements LLMClient {
     this.lastCallAtMs = Date.now();
     this.usage.callsUsed++;
     saveDailyUsage(this.usage);
+    if (info.attempt > 0) {
+      console.log(
+        `  [LLM retry #${info.attempt} | call #${this.usage.callsUsed}/${DAILY_SAFE_CALL_CAP}] ${info.schemaName}`,
+      );
+    }
+  }
 
+  getCallsUsed(): number {
+    return this.usage.callsUsed;
+  }
+}
+
+class PacedResumableLLM implements LLMClient {
+  public readonly callTokenLog: Array<{ timestampMs: number; schemaName: string; tokensUsed: number }> = [];
+
+  constructor(
+    private readonly inner: GeminiLLMClient,
+    private readonly tracker: PacedBudgetTracker,
+  ) {}
+
+  async generateStructured<T>(
+    params: GenerateStructuredParams<T>,
+  ): Promise<GenerateStructuredResult<T>> {
     const res = await this.inner.generateStructured(params);
     this.callTokenLog.push({
       timestampMs: Date.now(),
@@ -97,7 +113,7 @@ class PacedResumableLLM implements LLMClient {
       tokensUsed: res.tokensUsed,
     });
     console.log(
-      `  [LLM call #${this.usage.callsUsed}/${DAILY_SAFE_CALL_CAP}] ${params.schemaName}: ${res.tokensUsed} tokens`,
+      `  [LLM call #${this.tracker.getCallsUsed()}/${DAILY_SAFE_CALL_CAP}] ${params.schemaName}: ${res.tokensUsed} tokens${res.retriesUsed > 0 ? ` (${res.retriesUsed} retries)` : ''}`,
     );
     return res;
   }
@@ -238,12 +254,18 @@ async function main() {
   }
   console.log(`Leakage check passed: 0/${queries.length} queries, 0/${snapshot.pool.length} pool items.\n`);
 
-  const gemini = new GeminiLLMClient({ maxRetries: 0 });
+  const tracker = new PacedBudgetTracker(usage);
+  const gemini = new GeminiLLMClient({
+    maxTransientRetries: 3,
+    circuitBreakerThreshold: 5,
+    circuitCooldownMs: 60_000,
+    onBeforeAttempt: (info) => tracker.beforeAttempt(info),
+  });
   if (remainingCount > 0 && !gemini.isConfigured()) {
     console.error('GEMINI_API_KEY is not set in environment. Set it before running live eval.');
     process.exit(1);
   }
-  const pacedLlm = new PacedResumableLLM(gemini, usage);
+  const pacedLlm = new PacedResumableLLM(gemini, tracker);
 
   const llmRows: Array<{ queryNum: number; expectedOrig: number; result: TriageResult }> = [];
   const fallbackRows: Array<{ queryNum: number; expectedOrig: number; result: TriageResult }> = [];

@@ -10,7 +10,11 @@ import type { TraceEvent, TriagePoolCandidate } from '@/types/triage';
 
 export const maxDuration = 60;
 
-const sharedGeminiClient = new GeminiLLMClient({ maxRetries: 1, baseDelayMs: 300 });
+const sharedGeminiClient = new GeminiLLMClient({
+  maxTransientRetries: 2,
+  circuitBreakerThreshold: 5,
+  circuitCooldownMs: 60_000,
+});
 
 export async function POST(req: NextRequest) {
   const ip = extractClientIp(req.headers);
