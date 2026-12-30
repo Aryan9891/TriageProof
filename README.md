@@ -42,7 +42,7 @@ flowchart LR
 ## Reliability & Security Design
 
 - **Timeouts & Budgets**: Per-run budget (`maxSteps = 10`, `maxTokens = 20,000`, `maxTimeMs = 55,000` within Vercel Hobby's `maxDuration = 60` s). Per-call timeouts: Classifier `12s`, Re-ranker `25s`, Drafter `15s`.
-- **Retries & Circuit Breaker**: Transient `5xx` (`503`, `500`, `502`, `504`) retry up to 3 times (`2s`, `6s`, `15s` + jitter). `429` quota errors never retry in a loop (honor `Retry-After < 30s` once, else stop). Circuit breaker opens after `5` consecutive failures for `60s`.
+- **Retries & Circuit Breaker**: Transient `5xx` (`503`, `500`, `502`, `504`) and transient network/timeout errors (`fetch failed`, `ECONNRESET`, `ETIMEDOUT`, aborted connections) retry up to 3 times (`2s`, `6s`, `15s` + jitter). `429` quota errors never retry in a loop (honor `Retry-After < 30s` once, else stop). Circuit breaker opens after `5` consecutive failures for `60s`.
 - **Malformed Output**: Single-pass Zod validation + 1 JSON repair attempt, then safe fallback.
 - **Baseline Mode**: When Gemini is unconfigured, over daily cap, or trips the circuit breaker, TriageProof serves BM25 + deterministic rules clearly labelled `"LLM unavailable: baseline mode"`.
 - **Endpoint Protection (Best-Effort Per-Instance)**: In-memory per-IP sliding window (`10 req/min` using first `x-forwarded-for`, then `x-real-ip`, else shared `'unknown'` bucket), configurable `DAILY_LLM_CALL_CAP` (default `400`), and 10-minute canonical URL caching. *Note: in-memory limits are per server instance and best-effort; the circuit breaker and baseline fallback provide the hard protection against quota exhaustion.*

@@ -160,4 +160,64 @@ describe('GeminiLLMClient retry policy and circuit breaker', () => {
       }),
     ).rejects.toMatchObject({ code: 'CIRCUIT_OPEN' });
   });
+
+  it('retries transient network error (fetch failed) once and succeeds', async () => {
+    let calls = 0;
+    const client = new GeminiLLMClient({
+      maxTransientRetries: 3,
+      retryDelaysMs: [1, 2, 3],
+      maxJitterMs: 0,
+      circuitBreakerThreshold: 5,
+      generateFn: async () => {
+        calls++;
+        if (calls === 1) {
+          throw new TypeError('fetch failed');
+        }
+        return { text: '{"ok":true}', tokensUsed: 30 };
+      },
+    });
+
+    const res = await client.generateStructured({
+      systemPrompt: 'sys',
+      userPrompt: 'usr',
+      schema: TestSchema,
+      schemaName: 'Test',
+    });
+
+    expect(calls).toBe(2);
+    expect(res.data).toEqual({ ok: true });
+    expect(res.retriesUsed).toBe(1);
+    expect(client.getCircuitState().consecutiveFailures).toBe(0);
+  });
+
+  it('retries transient network error (ECONNRESET) three times then falls back to baseline', async () => {
+    let attempts = 0;
+    const client = new GeminiLLMClient({
+      maxTransientRetries: 3,
+      retryDelaysMs: [1, 2, 3],
+      maxJitterMs: 0,
+      circuitBreakerThreshold: 5,
+      onBeforeAttempt: () => {
+        attempts++;
+      },
+      generateFn: async () => {
+        throw Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' });
+      },
+    });
+
+    const res = await runTriageOrchestrator({
+      owner: 'microsoft',
+      repo: 'TypeScript',
+      issueUrl: sampleIssue.htmlUrl,
+      issue: sampleIssue,
+      templates: [],
+      pool: samplePool,
+      llm: client,
+    });
+
+    expect(attempts).toBe(4);
+    expect(res.mode).toBe('baseline');
+    expect(res.fallbackReason).toContain('LLM unavailable: baseline mode');
+    expect(res.metrics.retriesUsed).toBe(3);
+  });
 });

@@ -206,9 +206,9 @@ export class GeminiLLMClient implements LLMClient {
           );
         }
 
-        // 503 and other transient 5xx: up to maxTransientRetries (3) with backoff + jitter
-        const isTransient5xx = status !== undefined && status >= 500 && status < 600;
-        if (isTransient5xx && attempt < this.maxTransientRetries) {
+        // 503, transient 5xx, and transient network/timeout errors: up to maxTransientRetries (3) with backoff + jitter
+        const transient = isTransientError(err, status);
+        if (transient && attempt < this.maxTransientRetries) {
           this.recordFailure();
           const base = this.retryDelaysMs[Math.min(attempt, this.retryDelaysMs.length - 1)] ?? 2000;
           const jitter = this.maxJitterMs > 0 ? Math.floor(Math.random() * this.maxJitterMs) : 0;
@@ -217,7 +217,7 @@ export class GeminiLLMClient implements LLMClient {
           continue;
         }
 
-        if (isTransient5xx) {
+        if (transient) {
           this.recordFailure();
         }
         break;
@@ -333,4 +333,27 @@ function extractRetryAfterSec(err: unknown): number | undefined {
     if (typeof rec.retryAfterSec === 'number') return rec.retryAfterSec;
   }
   return undefined;
+}
+
+const TRANSIENT_NET_RE =
+  /(?:fetch\s+failed|econnreset|etimedout|econnrefused|eai_again|enotfound|socket\s+hang\s+up|aborted|und_err_)/i;
+
+function isTransientError(err: unknown, status?: number): boolean {
+  if (status !== undefined && status >= 500 && status < 600) return true;
+  if (err instanceof LLMError && err.code === 'TIMEOUT') return true;
+  if (err instanceof Error) {
+    if (TRANSIENT_NET_RE.test(err.message) || TRANSIENT_NET_RE.test(err.name)) return true;
+    const rec = err as unknown as Record<string, unknown>;
+    if (typeof rec.code === 'string' && TRANSIENT_NET_RE.test(rec.code)) return true;
+    if (rec.cause instanceof Error && TRANSIENT_NET_RE.test(rec.cause.message)) return true;
+    if (
+      typeof rec.cause === 'object' &&
+      rec.cause !== null &&
+      typeof (rec.cause as Record<string, unknown>).code === 'string' &&
+      TRANSIENT_NET_RE.test(String((rec.cause as Record<string, unknown>).code))
+    ) {
+      return true;
+    }
+  }
+  return false;
 }
