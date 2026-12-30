@@ -14,7 +14,6 @@ import type { SnapshotFile, SplitsFile } from '@/eval/snapshot-types';
 import { acquireTestRunLock, computePromptConfigHash } from '@/eval/test-lock';
 import { runTriageOrchestrator } from '@/orchestrator/runner';
 import type { TriageResult } from '@/types/triage';
-import type { IssueCategory } from '@/agents/baseline';
 
 const SNAPSHOT_PATH = path.resolve(process.cwd(), 'data', 'snapshot.json');
 const SPLITS_PATH = path.resolve(process.cwd(), 'data', 'splits.json');
@@ -109,14 +108,6 @@ class PacedResumableLLM implements LLMClient {
     }
     return maxTpm;
   }
-}
-
-function mapRepoLabelsToCategory(labels: string[]): IssueCategory | null {
-  const lower = labels.map((l) => l.toLowerCase());
-  if (lower.some((l) => l === 'bug' || l.includes('bug'))) return 'bug';
-  if (lower.some((l) => l === 'suggestion' || l === 'enhancement' || l === 'feature')) return 'feature';
-  if (lower.some((l) => l === 'question')) return 'question';
-  return null;
 }
 
 async function main() {
@@ -245,8 +236,6 @@ async function main() {
 
   let r1 = 0;
   let r3 = 0;
-  let clsCorrect = 0;
-  let clsTotal = 0;
   let totalClaims = 0;
   let rejectedClaims = 0;
   const latencies: number[] = [];
@@ -262,12 +251,6 @@ async function main() {
       failures.push({ query: row.queryNum, expected: row.expectedOrig, gotTop3: topNums.slice(0, 3) });
     }
 
-    const gold = mapRepoLabelsToCategory(row.labels);
-    if (gold !== null) {
-      clsTotal++;
-      if (row.result.classification.category === gold) clsCorrect++;
-    }
-
     totalClaims += row.result.verification.totalClaims;
     rejectedClaims += row.result.verification.rejectedCount;
     latencies.push(row.result.metrics.totalLatencyMs);
@@ -277,7 +260,6 @@ async function main() {
   const n = results.length;
   const r1CI = wilsonInterval(r1, n);
   const r3CI = wilsonInterval(r3, n);
-  const clsCI = wilsonInterval(clsCorrect, clsTotal);
   const summary = {
     split,
     promptConfigHash,
@@ -286,7 +268,7 @@ async function main() {
     totalSplitQueries: queries.length,
     recallAt1: { count: r1, total: n, ...r1CI },
     recallAt3: { count: r3, total: n, ...r3CI },
-    classificationAccuracy: { count: clsCorrect, total: clsTotal, ...clsCI },
+    classificationAccuracy: 'not evaluated',
     verifierRejectionRate: totalClaims > 0 ? Number((rejectedClaims / totalClaims).toFixed(4)) : 0,
     totalClaims,
     rejectedClaims,
@@ -302,7 +284,7 @@ async function main() {
   console.log(`\n=== Results (${n}/${queries.length} ${split} queries) ===`);
   console.log(`Recall@1: ${r1}/${n} (${(r1CI.proportion * 100).toFixed(1)}%, 95% CI [${(r1CI.lower * 100).toFixed(1)}%, ${(r1CI.upper * 100).toFixed(1)}%])`);
   console.log(`Recall@3: ${r3}/${n} (${(r3CI.proportion * 100).toFixed(1)}%, 95% CI [${(r3CI.lower * 100).toFixed(1)}%, ${(r3CI.upper * 100).toFixed(1)}%])`);
-  console.log(`Classifier accuracy (${clsTotal} labelled): ${clsCorrect}/${clsTotal} (${(clsCI.proportion * 100).toFixed(1)}%)`);
+  console.log(`Classification accuracy: not evaluated`);
   console.log(`Verifier rejection rate: ${rejectedClaims}/${totalClaims} (${(summary.verifierRejectionRate * 100).toFixed(1)}%)`);
   console.log(`Latency: p50=${summary.latencyMs.p50}ms, p95=${summary.latencyMs.p95}ms`);
   console.log(`Tokens/run: p50=${summary.tokensPerRun.p50}, p95=${summary.tokensPerRun.p95} | Peak TPM=${summary.peakObservedTpm} (limit: 250,000)`);

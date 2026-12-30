@@ -160,7 +160,7 @@ export async function runTriageOrchestrator(input: OrchestratorInput): Promise<T
     const t0 = performance.now();
     const idx = new BM25Index(input.pool);
     const hits: BM25Hit[] = idx.search(`${input.issue.title}\n${input.issue.body}`, {
-      topK: 5,
+      topK: 50,
       excludeNumber: input.issue.number,
     });
     return { hits, ms: performance.now() - t0 };

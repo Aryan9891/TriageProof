@@ -20,7 +20,7 @@ export async function runDuplicateRerankerAgent(
     return { duplicates: [], tokensUsed: 0, repaired: false };
   }
 
-  const topCandidates = bm25Hits.slice(0, 5);
+  const topCandidates = bm25Hits.slice(0, 50);
   const candidateMap = new Map(topCandidates.map((c) => [c.number, c]));
 
   const systemPrompt = [
@@ -34,7 +34,7 @@ export async function runDuplicateRerankerAgent(
   const candidateBlock = topCandidates
     .map((c) => {
       const full = poolByNumber.get(c.number);
-      const snippet = (full?.body ?? c.snippet).slice(0, 450).replace(/\s+/g, ' ');
+      const snippet = (full?.body ?? c.snippet).slice(0, 220).replace(/\s+/g, ' ');
       return `#${c.number}: ${c.title}\nSnippet: ${snippet}`;
     })
     .join('\n---\n');

@@ -1,0 +1,1441 @@
+{
+  "repo": "microsoft/TypeScript",
+  "license": "Apache-2.0",
+  "seed": 20261229,
+  "createdAt": "2026-12-29T18:44:43.239Z",
+  "rawValidPairsBeforePoolFilter": 120,
+  "poolStats": {
+    "totalPoolCount": 3673,
+    "poolDateRange": {
+      "earliest": "2014-07-15T16:50:03Z",
+      "latest": "2026-11-07T07:11:27Z"
+    },
+    "perQueryCandidatePool": {
+      "min": 2149,
+      "median": 3389,
+      "max": 3673
+    },
+    "chanceRecallAt1": 0.000293,
+    "chanceRecallAt3": 0.000879
+  },
+  "devCount": 39,
+  "testCount": 79,
+  "queries": [
+    {
+      "number": 51449,
+      "createdAt": "2022-11-08T15:35:09Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 47204,
+      "originalCreatedAt": "2021-12-20T16:02:50Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 2465,
+      "split": "dev"
+    },
+    {
+      "number": 62100,
+      "createdAt": "2025-07-21T02:32:33Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 12936,
+      "originalCreatedAt": "2016-12-15T04:52:17Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "dev"
+    },
+    {
+      "number": 61361,
+      "createdAt": "2025-03-06T07:19:45Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 47150,
+      "originalCreatedAt": "2021-12-14T18:26:16Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "dev"
+    },
+    {
+      "number": 61701,
+      "createdAt": "2025-05-15T02:31:35Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 31404,
+      "originalCreatedAt": "2019-05-15T02:20:44Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "dev"
+    },
+    {
+      "number": 61834,
+      "createdAt": "2025-06-09T07:20:59Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 42468,
+      "originalCreatedAt": "2021-01-24T00:11:55Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "dev"
+    },
+    {
+      "number": 63655,
+      "createdAt": "2026-07-19T09:21:45Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 38663,
+      "originalCreatedAt": "2020-05-19T15:20:42Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3670,
+      "split": "dev"
+    },
+    {
+      "number": 63657,
+      "createdAt": "2026-07-19T15:07:29Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 60790,
+      "originalCreatedAt": "2024-12-17T16:29:54Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3670,
+      "split": "dev"
+    },
+    {
+      "number": 64197,
+      "createdAt": "2026-09-08T11:08:57Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 64006,
+      "originalCreatedAt": "2026-08-25T15:12:08Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3671,
+      "split": "dev"
+    },
+    {
+      "number": 64314,
+      "createdAt": "2026-09-17T20:14:18Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 9998,
+      "originalCreatedAt": "2016-07-28T00:03:48Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3671,
+      "split": "dev"
+    },
+    {
+      "number": 61761,
+      "createdAt": "2025-05-25T18:44:30Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 9998,
+      "originalCreatedAt": "2016-07-28T00:03:48Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "dev"
+    },
+    {
+      "number": 62498,
+      "createdAt": "2025-09-28T04:09:07Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 41901,
+      "originalCreatedAt": "2020-12-09T19:31:10Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3389,
+      "split": "dev"
+    },
+    {
+      "number": 61563,
+      "createdAt": "2025-04-10T12:15:26Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 21985,
+      "originalCreatedAt": "2018-02-16T02:09:17Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "dev"
+    },
+    {
+      "number": 62392,
+      "createdAt": "2025-09-04T06:19:27Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 60954,
+      "originalCreatedAt": "2025-01-12T04:05:39Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3388,
+      "split": "dev"
+    },
+    {
+      "number": 62458,
+      "createdAt": "2025-09-17T09:58:59Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 62217,
+      "originalCreatedAt": "2025-08-06T13:42:15Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3388,
+      "split": "dev"
+    },
+    {
+      "number": 63259,
+      "createdAt": "2026-03-18T01:11:05Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 26242,
+      "originalCreatedAt": "2018-08-06T21:40:14Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3585,
+      "split": "dev"
+    },
+    {
+      "number": 63487,
+      "createdAt": "2026-05-17T17:12:30Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 9998,
+      "originalCreatedAt": "2016-07-28T00:03:48Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3670,
+      "split": "dev"
+    },
+    {
+      "number": 62456,
+      "createdAt": "2025-09-16T18:46:29Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 9998,
+      "originalCreatedAt": "2016-07-28T00:03:48Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3388,
+      "split": "dev"
+    },
+    {
+      "number": 62735,
+      "createdAt": "2025-11-08T05:11:01Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 18758,
+      "originalCreatedAt": "2017-09-26T01:17:13Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3390,
+      "split": "dev"
+    },
+    {
+      "number": 62372,
+      "createdAt": "2025-09-01T12:45:49Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 53195,
+      "originalCreatedAt": "2023-03-10T13:42:57Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3388,
+      "split": "dev"
+    },
+    {
+      "number": 65075,
+      "createdAt": "2026-10-31T14:02:58Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 64490,
+      "originalCreatedAt": "2026-09-28T06:56:13Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3672,
+      "split": "dev"
+    },
+    {
+      "number": 62526,
+      "createdAt": "2025-10-02T12:09:52Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 36146,
+      "originalCreatedAt": "2020-01-12T00:46:09Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3389,
+      "split": "dev"
+    },
+    {
+      "number": 61708,
+      "createdAt": "2025-05-16T07:18:18Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 31404,
+      "originalCreatedAt": "2019-05-15T02:20:44Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "dev"
+    },
+    {
+      "number": 61465,
+      "createdAt": "2025-03-22T11:00:08Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 60073,
+      "originalCreatedAt": "2024-09-26T15:32:51Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "dev"
+    },
+    {
+      "number": 65678,
+      "createdAt": "2026-11-25T22:31:05Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 65378,
+      "originalCreatedAt": "2026-11-07T07:11:27Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3673,
+      "split": "dev"
+    },
+    {
+      "number": 63645,
+      "createdAt": "2026-07-14T14:17:07Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 38963,
+      "originalCreatedAt": "2020-06-06T13:46:36Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3670,
+      "split": "dev"
+    },
+    {
+      "number": 62645,
+      "createdAt": "2025-10-21T00:35:10Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 26255,
+      "originalCreatedAt": "2018-08-07T13:21:21Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3390,
+      "split": "dev"
+    },
+    {
+      "number": 61699,
+      "createdAt": "2025-05-14T03:39:39Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 42825,
+      "originalCreatedAt": "2021-02-16T21:09:51Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "dev"
+    },
+    {
+      "number": 64073,
+      "createdAt": "2026-08-28T10:28:31Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 23132,
+      "originalCreatedAt": "2018-04-04T00:38:07Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3671,
+      "split": "dev"
+    },
+    {
+      "number": 63490,
+      "createdAt": "2026-05-18T16:49:54Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 44253,
+      "originalCreatedAt": "2021-05-25T18:35:53Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3670,
+      "split": "dev"
+    },
+    {
+      "number": 62325,
+      "createdAt": "2025-08-23T13:09:58Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 59948,
+      "originalCreatedAt": "2024-09-12T08:39:47Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3387,
+      "split": "dev"
+    },
+    {
+      "number": 62853,
+      "createdAt": "2025-12-08T12:32:38Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 62796,
+      "originalCreatedAt": "2025-11-23T08:12:37Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3391,
+      "split": "dev"
+    },
+    {
+      "number": 63211,
+      "createdAt": "2026-03-04T09:57:20Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 19503,
+      "originalCreatedAt": "2017-10-26T20:02:24Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3564,
+      "split": "dev"
+    },
+    {
+      "number": 61416,
+      "createdAt": "2025-03-13T19:15:21Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 9998,
+      "originalCreatedAt": "2016-07-28T00:03:48Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "dev"
+    },
+    {
+      "number": 62662,
+      "createdAt": "2025-10-22T23:21:11Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 62552,
+      "originalCreatedAt": "2025-10-06T10:21:09Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3390,
+      "split": "dev"
+    },
+    {
+      "number": 62908,
+      "createdAt": "2025-12-18T05:13:14Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 9998,
+      "originalCreatedAt": "2016-07-28T00:03:48Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3408,
+      "split": "dev"
+    },
+    {
+      "number": 61417,
+      "createdAt": "2025-03-13T20:48:23Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 58833,
+      "originalCreatedAt": "2024-06-12T07:56:30Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "dev"
+    },
+    {
+      "number": 62742,
+      "createdAt": "2025-11-09T21:07:27Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 4196,
+      "originalCreatedAt": "2015-08-06T20:19:48Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3390,
+      "split": "dev"
+    },
+    {
+      "number": 63125,
+      "createdAt": "2026-02-09T23:58:52Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 29526,
+      "originalCreatedAt": "2019-01-22T16:34:42Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3517,
+      "split": "dev"
+    },
+    {
+      "number": 62736,
+      "createdAt": "2025-11-08T09:17:06Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 55904,
+      "originalCreatedAt": "2023-09-28T18:54:15Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3390,
+      "split": "dev"
+    },
+    {
+      "number": 62014,
+      "createdAt": "2025-07-07T19:10:27Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 56738,
+      "originalCreatedAt": "2023-12-11T15:39:27Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 62057,
+      "createdAt": "2025-07-13T02:46:49Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 46709,
+      "originalCreatedAt": "2021-11-06T08:40:39Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 61425,
+      "createdAt": "2025-03-14T22:06:08Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 32082,
+      "originalCreatedAt": "2019-06-25T08:34:45Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 63332,
+      "createdAt": "2026-04-01T22:30:55Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 17473,
+      "originalCreatedAt": "2017-07-28T01:03:57Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3623,
+      "split": "test"
+    },
+    {
+      "number": 62962,
+      "createdAt": "2026-01-07T23:27:53Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 25376,
+      "originalCreatedAt": "2018-07-02T19:39:07Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3442,
+      "split": "test"
+    },
+    {
+      "number": 63294,
+      "createdAt": "2026-03-24T21:41:06Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 47263,
+      "originalCreatedAt": "2021-12-29T07:18:54Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3598,
+      "split": "test"
+    },
+    {
+      "number": 61482,
+      "createdAt": "2025-03-25T01:00:11Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 60033,
+      "originalCreatedAt": "2024-09-23T13:36:56Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 63920,
+      "createdAt": "2026-08-20T15:57:34Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 56885,
+      "originalCreatedAt": "2023-12-27T12:09:08Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3670,
+      "split": "test"
+    },
+    {
+      "number": 62165,
+      "createdAt": "2025-08-01T08:37:30Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 8,
+      "originalCreatedAt": "2014-07-15T16:50:03Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 63007,
+      "createdAt": "2026-01-17T22:27:19Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 52144,
+      "originalCreatedAt": "2023-01-08T16:13:54Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3465,
+      "split": "test"
+    },
+    {
+      "number": 62376,
+      "createdAt": "2025-09-01T23:56:34Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 15048,
+      "originalCreatedAt": "2017-04-06T12:19:15Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3388,
+      "split": "test"
+    },
+    {
+      "number": 63243,
+      "createdAt": "2026-03-12T08:26:58Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 45602,
+      "originalCreatedAt": "2021-08-27T18:42:55Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3577,
+      "split": "test"
+    },
+    {
+      "number": 62943,
+      "createdAt": "2026-01-02T09:38:01Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 60162,
+      "originalCreatedAt": "2024-10-07T19:03:32Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3433,
+      "split": "test"
+    },
+    {
+      "number": 62182,
+      "createdAt": "2025-08-03T08:58:26Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 59814,
+      "originalCreatedAt": "2024-08-31T18:53:55Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 62105,
+      "createdAt": "2025-07-22T14:25:30Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 42384,
+      "originalCreatedAt": "2021-01-17T16:12:45Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 61477,
+      "createdAt": "2025-03-24T13:41:44Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 2361,
+      "originalCreatedAt": "2015-03-14T18:02:55Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 62819,
+      "createdAt": "2025-12-01T13:44:30Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 39998,
+      "originalCreatedAt": "2020-08-11T15:18:07Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3391,
+      "split": "test"
+    },
+    {
+      "number": 61670,
+      "createdAt": "2025-05-08T02:14:32Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 49452,
+      "originalCreatedAt": "2022-06-09T03:55:35Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 61816,
+      "createdAt": "2025-06-04T21:42:04Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 56333,
+      "originalCreatedAt": "2023-11-07T02:44:52Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 63746,
+      "createdAt": "2026-08-11T02:53:34Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 4722,
+      "originalCreatedAt": "2015-09-10T17:53:50Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3670,
+      "split": "test"
+    },
+    {
+      "number": 62749,
+      "createdAt": "2025-11-12T09:24:33Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 61176,
+      "originalCreatedAt": "2025-02-14T03:40:02Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3390,
+      "split": "test"
+    },
+    {
+      "number": 62344,
+      "createdAt": "2025-08-27T21:13:23Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 62319,
+      "originalCreatedAt": "2025-08-22T10:56:08Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3388,
+      "split": "test"
+    },
+    {
+      "number": 63727,
+      "createdAt": "2026-08-06T16:07:27Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 18942,
+      "originalCreatedAt": "2017-10-04T10:06:06Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3670,
+      "split": "test"
+    },
+    {
+      "number": 61684,
+      "createdAt": "2025-05-11T06:39:38Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 28548,
+      "originalCreatedAt": "2018-11-15T11:02:25Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 58604,
+      "createdAt": "2024-05-17T12:30:28Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 47532,
+      "originalCreatedAt": "2022-01-20T15:39:15Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3073,
+      "split": "test"
+    },
+    {
+      "number": 63152,
+      "createdAt": "2026-02-17T21:33:33Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 38353,
+      "originalCreatedAt": "2020-05-06T01:58:53Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3529,
+      "split": "test"
+    },
+    {
+      "number": 61993,
+      "createdAt": "2025-07-02T22:21:44Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 55093,
+      "originalCreatedAt": "2023-07-20T13:06:26Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 62352,
+      "createdAt": "2025-08-29T05:15:53Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 59343,
+      "originalCreatedAt": "2024-07-18T15:08:45Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3388,
+      "split": "test"
+    },
+    {
+      "number": 57190,
+      "createdAt": "2024-01-26T16:35:54Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 33912,
+      "originalCreatedAt": "2019-10-09T20:41:44Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 2936,
+      "split": "test"
+    },
+    {
+      "number": 62756,
+      "createdAt": "2025-11-13T23:38:59Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 42690,
+      "originalCreatedAt": "2021-02-08T00:28:58Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3390,
+      "split": "test"
+    },
+    {
+      "number": 61471,
+      "createdAt": "2025-03-23T19:51:46Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 34867,
+      "originalCreatedAt": "2019-11-01T20:19:02Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 64983,
+      "createdAt": "2026-10-27T21:12:25Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 57553,
+      "originalCreatedAt": "2024-02-26T21:39:42Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3672,
+      "split": "test"
+    },
+    {
+      "number": 62354,
+      "createdAt": "2025-08-29T11:20:13Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 53395,
+      "originalCreatedAt": "2023-03-20T19:57:35Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3388,
+      "split": "test"
+    },
+    {
+      "number": 62986,
+      "createdAt": "2026-01-14T14:47:58Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 29732,
+      "originalCreatedAt": "2019-02-04T21:14:29Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3454,
+      "split": "test"
+    },
+    {
+      "number": 62886,
+      "createdAt": "2025-12-11T18:55:22Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 33094,
+      "originalCreatedAt": "2019-08-26T22:14:44Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3396,
+      "split": "test"
+    },
+    {
+      "number": 62658,
+      "createdAt": "2025-10-22T13:44:14Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 31404,
+      "originalCreatedAt": "2019-05-15T02:20:44Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3390,
+      "split": "test"
+    },
+    {
+      "number": 61363,
+      "createdAt": "2025-03-06T09:14:07Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 50762,
+      "originalCreatedAt": "2022-09-13T22:29:36Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 62621,
+      "createdAt": "2025-10-17T15:13:44Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 62462,
+      "originalCreatedAt": "2025-09-18T01:03:56Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3390,
+      "split": "test"
+    },
+    {
+      "number": 62994,
+      "createdAt": "2026-01-16T12:56:07Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 2541,
+      "originalCreatedAt": "2015-03-29T07:58:01Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3458,
+      "split": "test"
+    },
+    {
+      "number": 62883,
+      "createdAt": "2025-12-11T16:57:39Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 27604,
+      "originalCreatedAt": "2018-10-08T09:59:04Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3396,
+      "split": "test"
+    },
+    {
+      "number": 62867,
+      "createdAt": "2025-12-09T10:04:38Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 195,
+      "originalCreatedAt": "2014-07-22T18:43:18Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3391,
+      "split": "test"
+    },
+    {
+      "number": 62773,
+      "createdAt": "2025-11-18T02:47:04Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 62326,
+      "originalCreatedAt": "2025-08-24T11:00:01Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3390,
+      "split": "test"
+    },
+    {
+      "number": 63160,
+      "createdAt": "2026-02-19T10:18:57Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 62943,
+      "originalCreatedAt": "2026-01-02T09:38:01Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3533,
+      "split": "test"
+    },
+    {
+      "number": 62838,
+      "createdAt": "2025-12-04T15:09:41Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 18879,
+      "originalCreatedAt": "2017-10-02T07:33:57Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3391,
+      "split": "test"
+    },
+    {
+      "number": 64968,
+      "createdAt": "2026-10-26T10:30:03Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 64490,
+      "originalCreatedAt": "2026-09-28T06:56:13Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3672,
+      "split": "test"
+    },
+    {
+      "number": 62788,
+      "createdAt": "2025-11-20T22:57:10Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 61037,
+      "originalCreatedAt": "2025-01-24T00:14:25Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3390,
+      "split": "test"
+    },
+    {
+      "number": 62535,
+      "createdAt": "2025-10-03T10:59:45Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 9726,
+      "originalCreatedAt": "2016-07-14T09:58:36Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3389,
+      "split": "test"
+    },
+    {
+      "number": 61548,
+      "createdAt": "2025-04-07T15:08:17Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 60503,
+      "originalCreatedAt": "2024-11-14T23:09:19Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 43283,
+      "createdAt": "2021-03-17T09:31:55Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 40803,
+      "originalCreatedAt": "2020-09-28T04:21:23Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 2149,
+      "split": "test"
+    },
+    {
+      "number": 61874,
+      "createdAt": "2025-06-15T15:55:55Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 50953,
+      "originalCreatedAt": "2022-09-26T09:51:46Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 63315,
+      "createdAt": "2026-03-28T19:58:09Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 23689,
+      "originalCreatedAt": "2018-04-25T20:23:31Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3614,
+      "split": "test"
+    },
+    {
+      "number": 62807,
+      "createdAt": "2025-11-26T10:13:02Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 13182,
+      "originalCreatedAt": "2016-12-27T16:10:42Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3391,
+      "split": "test"
+    },
+    {
+      "number": 63264,
+      "createdAt": "2026-03-18T11:22:28Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 21985,
+      "originalCreatedAt": "2018-02-16T02:09:17Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3586,
+      "split": "test"
+    },
+    {
+      "number": 62332,
+      "createdAt": "2025-08-25T08:27:24Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 61176,
+      "originalCreatedAt": "2025-02-14T03:40:02Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3388,
+      "split": "test"
+    },
+    {
+      "number": 62287,
+      "createdAt": "2025-08-14T17:41:31Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 62226,
+      "originalCreatedAt": "2025-08-07T10:34:47Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3386,
+      "split": "test"
+    },
+    {
+      "number": 64585,
+      "createdAt": "2026-10-02T04:41:11Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 35909,
+      "originalCreatedAt": "2019-12-29T22:45:49Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3672,
+      "split": "test"
+    },
+    {
+      "number": 62527,
+      "createdAt": "2025-10-02T14:43:36Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 49345,
+      "originalCreatedAt": "2022-06-01T22:10:22Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3389,
+      "split": "test"
+    },
+    {
+      "number": 62288,
+      "createdAt": "2025-08-14T20:23:04Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 13235,
+      "originalCreatedAt": "2016-12-31T10:03:50Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3386,
+      "split": "test"
+    },
+    {
+      "number": 62666,
+      "createdAt": "2025-10-23T15:55:17Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 42690,
+      "originalCreatedAt": "2021-02-08T00:28:58Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3390,
+      "split": "test"
+    },
+    {
+      "number": 63266,
+      "createdAt": "2026-03-18T14:04:49Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 30825,
+      "originalCreatedAt": "2019-04-09T06:19:33Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3586,
+      "split": "test"
+    },
+    {
+      "number": 61715,
+      "createdAt": "2025-05-16T16:31:27Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 34738,
+      "originalCreatedAt": "2019-10-25T15:23:55Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 62691,
+      "createdAt": "2025-10-29T20:50:49Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 38520,
+      "originalCreatedAt": "2020-05-13T03:54:32Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3390,
+      "split": "test"
+    },
+    {
+      "number": 63416,
+      "createdAt": "2026-04-19T21:12:24Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 58992,
+      "originalCreatedAt": "2024-06-24T09:42:46Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3670,
+      "split": "test"
+    },
+    {
+      "number": 61479,
+      "createdAt": "2025-03-24T16:51:45Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 202,
+      "originalCreatedAt": "2014-07-22T23:52:21Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 61456,
+      "createdAt": "2025-03-20T04:39:16Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 27144,
+      "originalCreatedAt": "2018-09-17T14:47:00Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 62831,
+      "createdAt": "2025-12-03T14:28:08Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 50185,
+      "originalCreatedAt": "2022-08-04T16:19:56Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3391,
+      "split": "test"
+    },
+    {
+      "number": 62148,
+      "createdAt": "2025-07-30T12:47:14Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 9998,
+      "originalCreatedAt": "2016-07-28T00:03:48Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 62317,
+      "createdAt": "2025-08-22T11:56:17Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 13219,
+      "originalCreatedAt": "2016-12-29T18:14:36Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3387,
+      "split": "test"
+    },
+    {
+      "number": 62371,
+      "createdAt": "2025-09-01T11:08:55Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 42239,
+      "originalCreatedAt": "2021-01-07T07:49:54Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3388,
+      "split": "test"
+    },
+    {
+      "number": 62494,
+      "createdAt": "2025-09-26T10:15:08Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 4196,
+      "originalCreatedAt": "2015-08-06T20:19:48Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3389,
+      "split": "test"
+    },
+    {
+      "number": 63409,
+      "createdAt": "2026-04-16T10:45:18Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 32122,
+      "originalCreatedAt": "2019-06-27T02:48:05Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3670,
+      "split": "test"
+    },
+    {
+      "number": 62828,
+      "createdAt": "2025-12-03T01:37:09Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 9998,
+      "originalCreatedAt": "2016-07-28T00:03:48Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3391,
+      "split": "test"
+    },
+    {
+      "number": 63041,
+      "createdAt": "2026-01-23T11:58:15Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 39998,
+      "originalCreatedAt": "2020-08-11T15:18:07Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3482,
+      "split": "test"
+    },
+    {
+      "number": 60831,
+      "createdAt": "2024-12-20T13:33:18Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 22126,
+      "originalCreatedAt": "2018-02-22T19:29:45Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3084,
+      "split": "test"
+    },
+    {
+      "number": 61619,
+      "createdAt": "2025-04-26T16:15:49Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 42384,
+      "originalCreatedAt": "2021-01-17T16:12:45Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 63426,
+      "createdAt": "2026-04-23T13:38:56Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 9998,
+      "originalCreatedAt": "2016-07-28T00:03:48Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3670,
+      "split": "test"
+    },
+    {
+      "number": 61336,
+      "createdAt": "2025-03-03T09:50:24Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 59746,
+      "originalCreatedAt": "2024-08-25T07:01:38Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 61607,
+      "createdAt": "2025-04-22T17:36:40Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 45667,
+      "originalCreatedAt": "2021-08-31T22:23:38Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3384,
+      "split": "test"
+    },
+    {
+      "number": 62481,
+      "createdAt": "2025-09-24T01:26:12Z",
+      "labels": [
+        "Duplicate"
+      ],
+      "groundTruthOriginalNumber": 47874,
+      "originalCreatedAt": "2022-02-14T07:33:10Z",
+      "pointerSource": "comment",
+      "candidatePoolSize": 3389,
+      "split": "test"
+    }
+  ]
+}
