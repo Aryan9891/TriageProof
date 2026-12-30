@@ -123,6 +123,26 @@ export default function MaintainerConsolePage() {
     setTimeout(() => setCopiedReply(false), 2000);
   }
 
+  async function handleRunVerifierDemo() {
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch('/api/verifier-demo');
+      if (!res.ok) {
+        setErrorMsg(`Verifier demo failed with HTTP ${res.status}.`);
+        return;
+      }
+      const data = (await res.json()) as { demo: TriageResult };
+      setUrlInput(data.demo.issueUrl);
+      setResult(data.demo);
+      setLiveTrace(data.demo.trace);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to load verifier demo.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6">
       <header className="mb-4 border-b border-zinc-300 pb-3">
@@ -168,26 +188,36 @@ export default function MaintainerConsolePage() {
           </button>
         </form>
 
-        {examples.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-zinc-600">Saved real examples:</span>
-            {examples.map((ex) => (
-              <button
-                key={ex.runId}
-                type="button"
-                onClick={() => {
-                  setUrlInput(ex.issueUrl);
-                  setResult(ex);
-                  setLiveTrace(ex.trace);
-                  setErrorMsg(null);
-                }}
-                className="border border-zinc-300 bg-white px-2 py-0.5 font-mono text-[11px] text-zinc-800 hover:bg-zinc-100"
-              >
-                {ex.owner}/{ex.repo}#{ex.issueNumber}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+          {examples.length > 0 && (
+            <>
+              <span className="text-zinc-600">Saved real examples:</span>
+              {examples.map((ex) => (
+                <button
+                  key={ex.runId}
+                  type="button"
+                  onClick={() => {
+                    setUrlInput(ex.issueUrl);
+                    setResult(ex);
+                    setLiveTrace(ex.trace);
+                    setErrorMsg(null);
+                  }}
+                  className="border border-zinc-300 bg-white px-2 py-0.5 font-mono text-[11px] text-zinc-800 hover:bg-zinc-100"
+                >
+                  {ex.owner}/{ex.repo}#{ex.issueNumber}
+                </button>
+              ))}
+            </>
+          )}
+          <button
+            type="button"
+            onClick={handleRunVerifierDemo}
+            disabled={loading}
+            className="border border-amber-700 bg-amber-50 px-2 py-0.5 font-mono text-[11px] text-amber-950 hover:bg-amber-100"
+          >
+            Verifier Demo (Synthetic Faults)
+          </button>
+        </div>
       </header>
 
       <div aria-live="polite" className="space-y-2 mb-4">

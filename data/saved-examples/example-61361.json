@@ -1,0 +1,146 @@
+{
+  "runId": "a7b3bfab-04f2-4cbc-8545-49cfe7bf6e26",
+  "issueUrl": "https://github.com/microsoft/TypeScript/issues/61361",
+  "owner": "microsoft",
+  "repo": "TypeScript",
+  "issueNumber": 61361,
+  "issueTitle": "get property return type inferred incorrectly from 'this' type, when other methods exist",
+  "mode": "llm",
+  "injectionFlagged": false,
+  "injectionMatches": [],
+  "classification": {
+    "category": "bug",
+    "reason": "The issue describes an incorrect type inference behavior where a get accessor's return type becomes 'any' when other methods are present on the object, accompanied by a TypeScript Playground link and code reproduction."
+  },
+  "duplicates": [
+    {
+      "number": 43208,
+      "title": "JSDoc doesn't actually handle dictionary declaration like it says it should",
+      "htmlUrl": "https://github.com/microsoft/TypeScript/issues/43208",
+      "bm25Score": 76.9373,
+      "reason": "Stage-1 BM25 retrieval match.",
+      "snippet": "# Bug Report <!-- Please fill in each section completely. Thank you! --> ### 🔎 Search Terms JSDoc, dictionary, not working, Object, generic keys, generic value..."
+    },
+    {
+      "number": 57387,
+      "title": "Issue deriving tuple types on overridden method",
+      "htmlUrl": "https://github.com/microsoft/TypeScript/issues/57387",
+      "bm25Score": 76.7201,
+      "reason": "Stage-1 BM25 retrieval match.",
+      "snippet": "### 🔎 Search Terms tuple type infer inference inheritance ### 🕗 Version & Regression Information - This is the behavior in every version I tried, and I review..."
+    },
+    {
+      "number": 60914,
+      "title": "Unary minus on 'any' should infer type to 'number | bigint', not just 'number'",
+      "htmlUrl": "https://github.com/microsoft/TypeScript/issues/60914",
+      "bm25Score": 75.6101,
+      "reason": "Stage-1 BM25 retrieval match.",
+      "snippet": "### 🔎 Search Terms \"unary minus\", \"negate bigint\" ### 🕗 Version & Regression Information - This is the behavior in every version I tried, and I reviewed the F..."
+    }
+  ],
+  "templateCheck": {
+    "matchedTemplate": null,
+    "missingSections": [],
+    "presentSections": [],
+    "notes": "No .github/ISSUE_TEMPLATE files found in repository."
+  },
+  "draftReply": "Thank you for opening this issue! None of the candidate duplicates match your specific problem regarding get property return types and 'this' type inference in #61361.",
+  "verification": {
+    "passed": true,
+    "rejectedCount": 0,
+    "totalClaims": 1,
+    "retriesUsed": 0,
+    "claims": [
+      {
+        "claim": "None of the candidate duplicates match your specific problem regarding get property return types and 'this' type inference in #61361.",
+        "citedIssueNumber": 61361,
+        "citedUrl": "https://github.com/microsoft/TypeScript/issues/61361",
+        "quotedText": "get property return type inferred incorrectly from 'this' type, when other methods exist",
+        "verified": true
+      }
+    ]
+  },
+  "metrics": {
+    "totalLatencyMs": 40615,
+    "tokensUsed": 7087,
+    "stepsUsed": 8,
+    "retriesUsed": 2
+  },
+  "trace": [
+    {
+      "step": 1,
+      "agent": "security-guard",
+      "action": "scan_prompt_injection",
+      "status": "ok",
+      "latencyMs": 0.1,
+      "detail": "No injection patterns detected",
+      "timestamp": "2026-12-30T10:46:03.683Z"
+    },
+    {
+      "step": 2,
+      "agent": "planner",
+      "action": "build_execution_plan",
+      "status": "ok",
+      "latencyMs": 0,
+      "detail": "Planned full multi-agent pipeline (local snapshot + GitHub retrieval, LLM classify/rerank/draft, deterministic verify).",
+      "timestamp": "2026-12-30T10:46:03.683Z"
+    },
+    {
+      "step": 3,
+      "agent": "template-checker",
+      "action": "check_templates",
+      "status": "ok",
+      "latencyMs": 0,
+      "detail": "No .github/ISSUE_TEMPLATE files found in repository.",
+      "timestamp": "2026-12-30T10:46:38.029Z"
+    },
+    {
+      "step": 4,
+      "agent": "duplicate-finder",
+      "action": "bm25_retrieve",
+      "status": "ok",
+      "latencyMs": 317.9,
+      "detail": "Retrieved 50 candidates from pool of 3384",
+      "timestamp": "2026-12-30T10:46:38.029Z"
+    },
+    {
+      "step": 5,
+      "agent": "classifier",
+      "action": "classify_issue",
+      "status": "retry",
+      "latencyMs": 34346.7,
+      "tokensUsed": 1224,
+      "detail": "Classified as bug (after 2 retries)",
+      "timestamp": "2026-12-30T10:46:38.029Z"
+    },
+    {
+      "step": 6,
+      "agent": "duplicate-finder",
+      "action": "llm_rerank",
+      "status": "ok",
+      "latencyMs": 1321.2,
+      "tokensUsed": 4443,
+      "detail": "Re-ranked top 3 candidates",
+      "timestamp": "2026-12-30T10:46:39.350Z"
+    },
+    {
+      "step": 7,
+      "agent": "drafter",
+      "action": "draft_reply",
+      "status": "ok",
+      "latencyMs": 4946.3,
+      "tokensUsed": 1420,
+      "detail": "Drafted 1 cited claims",
+      "timestamp": "2026-12-30T10:46:44.297Z"
+    },
+    {
+      "step": 8,
+      "agent": "verifier",
+      "action": "verify_claims",
+      "status": "ok",
+      "latencyMs": 0.1,
+      "detail": "All 1 claims verified",
+      "timestamp": "2026-12-30T10:46:44.297Z"
+    }
+  ]
+}

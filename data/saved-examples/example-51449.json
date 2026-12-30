@@ -1,0 +1,146 @@
+{
+  "runId": "ebca5c1c-d9ad-4828-addd-138bf5726091",
+  "issueUrl": "https://github.com/microsoft/TypeScript/issues/51449",
+  "owner": "microsoft",
+  "repo": "TypeScript",
+  "issueNumber": 51449,
+  "issueTitle": "Mention \"return type\" in the error message when return type of a function is not matching the declared type",
+  "mode": "llm",
+  "injectionFlagged": false,
+  "injectionMatches": [],
+  "classification": {
+    "category": "feature",
+    "reason": "The issue proposes an improvement to existing error messages to make them more descriptive when function return types do not match, which is a new suggestion/enhancement rather than a bug fix."
+  },
+  "duplicates": [
+    {
+      "number": 50953,
+      "title": "`in` operator: check key/property is valid (using `keyof`)",
+      "htmlUrl": "https://github.com/microsoft/TypeScript/issues/50953",
+      "bm25Score": 212.4025,
+      "reason": "Stage-1 BM25 retrieval match.",
+      "snippet": "# Suggestion <!-- Please fill in each section completely. Thank you! --> ## 🔍 Search Terms <!-- 💡 Did you know? TypeScript has over 2,000 open suggestions! 🔎..."
+    },
+    {
+      "number": 43076,
+      "title": "Yy",
+      "htmlUrl": "https://github.com/microsoft/TypeScript/issues/43076",
+      "bm25Score": 211.1423,
+      "reason": "Stage-1 BM25 retrieval match.",
+      "snippet": "# Suggestion <!-- Please fill in each section completely. Thank you! --> ## 🔍 Search Terms <!-- 💡 Did you know? TypeScript has over 2,000 open suggestions! 🔎..."
+    },
+    {
+      "number": 43135,
+      "title": "Fold git conflict sections",
+      "htmlUrl": "https://github.com/microsoft/TypeScript/issues/43135",
+      "bm25Score": 209.1642,
+      "reason": "Stage-1 BM25 retrieval match.",
+      "snippet": "# Suggestion <!-- Please fill in each section completely. Thank you! --> ## 🔍 Search Terms editor, fild, git, diff <!-- 💡 Did you know? TypeScript has over 2,..."
+    }
+  ],
+  "templateCheck": {
+    "matchedTemplate": null,
+    "missingSections": [],
+    "presentSections": [],
+    "notes": "No .github/ISSUE_TEMPLATE files found in repository."
+  },
+  "draftReply": "Thanks for the suggestion! As you noted in #51449, mentioning \"return type explicitly when the return type of a function does not match the declared type would help clarify error messages, as \"When a parameter type is not matching the declared type, the error message has the words \"parameter X\" in it which makes it super easy to spot the error.\"",
+  "verification": {
+    "passed": true,
+    "rejectedCount": 0,
+    "totalClaims": 1,
+    "retriesUsed": 0,
+    "claims": [
+      {
+        "claim": "Mentioning return type explicitly in the error message when a function's return type does not match the declared type would improve clarity, similar to how parameter mismatches clearly identify the pa...",
+        "citedIssueNumber": 51449,
+        "citedUrl": "https://github.com/microsoft/TypeScript/issues/51449",
+        "quotedText": "When a parameter type is not matching the declared type, the error message has the words \"parameter X\" in it which makes it super easy to spot the error. For re...",
+        "verified": true
+      }
+    ]
+  },
+  "metrics": {
+    "totalLatencyMs": 17001,
+    "tokensUsed": 6291,
+    "stepsUsed": 8,
+    "retriesUsed": 0
+  },
+  "trace": [
+    {
+      "step": 1,
+      "agent": "security-guard",
+      "action": "scan_prompt_injection",
+      "status": "ok",
+      "latencyMs": 0.8,
+      "detail": "No injection patterns detected",
+      "timestamp": "2026-12-30T10:45:31.100Z"
+    },
+    {
+      "step": 2,
+      "agent": "planner",
+      "action": "build_execution_plan",
+      "status": "ok",
+      "latencyMs": 0,
+      "detail": "Planned full multi-agent pipeline (local snapshot + GitHub retrieval, LLM classify/rerank/draft, deterministic verify).",
+      "timestamp": "2026-12-30T10:45:31.100Z"
+    },
+    {
+      "step": 3,
+      "agent": "template-checker",
+      "action": "check_templates",
+      "status": "ok",
+      "latencyMs": 0.1,
+      "detail": "No .github/ISSUE_TEMPLATE files found in repository.",
+      "timestamp": "2026-12-30T10:45:32.230Z"
+    },
+    {
+      "step": 4,
+      "agent": "duplicate-finder",
+      "action": "bm25_retrieve",
+      "status": "ok",
+      "latencyMs": 195.6,
+      "detail": "Retrieved 50 candidates from pool of 2465",
+      "timestamp": "2026-12-30T10:45:32.230Z"
+    },
+    {
+      "step": 5,
+      "agent": "classifier",
+      "action": "classify_issue",
+      "status": "ok",
+      "latencyMs": 1130.6,
+      "tokensUsed": 943,
+      "detail": "Classified as feature",
+      "timestamp": "2026-12-30T10:45:32.230Z"
+    },
+    {
+      "step": 6,
+      "agent": "duplicate-finder",
+      "action": "llm_rerank",
+      "status": "ok",
+      "latencyMs": 14839,
+      "tokensUsed": 4189,
+      "detail": "Re-ranked top 3 candidates",
+      "timestamp": "2026-12-30T10:45:47.070Z"
+    },
+    {
+      "step": 7,
+      "agent": "drafter",
+      "action": "draft_reply",
+      "status": "ok",
+      "latencyMs": 1027.5,
+      "tokensUsed": 1159,
+      "detail": "Drafted 1 cited claims",
+      "timestamp": "2026-12-30T10:45:48.098Z"
+    },
+    {
+      "step": 8,
+      "agent": "verifier",
+      "action": "verify_claims",
+      "status": "ok",
+      "latencyMs": 0.2,
+      "detail": "All 1 claims verified",
+      "timestamp": "2026-12-30T10:45:48.098Z"
+    }
+  ]
+}
