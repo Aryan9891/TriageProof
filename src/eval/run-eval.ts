@@ -29,6 +29,13 @@ interface DailyUsage {
   callsUsed: number;
 }
 
+interface CachedEvalEntry {
+  cacheVersion: 2;
+  executionMode: 'llm';
+  cachedAt: string;
+  result: TriageResult;
+}
+
 class DailyCapReachedError extends Error {
   constructor(used: number) {
     super(`Daily safety cap of ${DAILY_SAFE_CALL_CAP} calls reached (used: ${used}).`);
@@ -110,10 +117,65 @@ class PacedResumableLLM implements LLMClient {
   }
 }
 
+function isCleanLlmResult(res: TriageResult): boolean {
+  if (res.mode !== 'llm') return false;
+  return !res.trace.some((t) => t.status === 'fallback' || t.status === 'error');
+}
+
+function readCachedLlmResult(cacheFile: string): TriageResult | null {
+  if (!fs.existsSync(cacheFile)) return null;
+  try {
+    const raw = JSON.parse(fs.readFileSync(cacheFile, 'utf8')) as CachedEvalEntry;
+    if (
+      raw?.cacheVersion === 2 &&
+      raw?.executionMode === 'llm' &&
+      raw.result &&
+      isCleanLlmResult(raw.result)
+    ) {
+      return raw.result;
+    }
+  } catch {
+    // ignore corrupt cache
+  }
+  return null;
+}
+
+function parseLimitArg(): number | null {
+  const idx = process.argv.indexOf('--limit');
+  if (idx === -1) return null;
+  const val = Number(process.argv[idx + 1]);
+  return Number.isInteger(val) && val > 0 ? val : null;
+}
+
+function computeRecallMetrics(rows: Array<{ queryNum: number; expectedOrig: number; result: TriageResult }>) {
+  const n = rows.length;
+  let r1 = 0;
+  let r3 = 0;
+  const failures: Array<{ query: number; expected: number; gotTop3: number[] }> = [];
+
+  for (const row of rows) {
+    const topNums = row.result.duplicates.map((d) => d.number);
+    if (topNums[0] === row.expectedOrig) r1++;
+    if (topNums.slice(0, 3).includes(row.expectedOrig)) {
+      r3++;
+    } else if (failures.length < 5) {
+      failures.push({ query: row.queryNum, expected: row.expectedOrig, gotTop3: topNums.slice(0, 3) });
+    }
+  }
+
+  return {
+    count: n,
+    recallAt1: { count: r1, total: n, ...wilsonInterval(r1, n) },
+    recallAt3: { count: r3, total: n, ...wilsonInterval(r3, n) },
+    failures,
+  };
+}
+
 async function main() {
   const splitArgIdx = process.argv.indexOf('--split');
   const split = splitArgIdx !== -1 && process.argv[splitArgIdx + 1] === 'test' ? 'test' : 'dev';
   const forceRerun = process.argv.includes('--force-rerun');
+  const limit = parseLimitArg();
 
   const promptConfigHash = computePromptConfigHash(process.cwd(), {
     model: DEFAULT_GEMINI_MODEL,
@@ -146,27 +208,25 @@ async function main() {
 
   const snapshot = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8')) as SnapshotFile;
   const splits = JSON.parse(fs.readFileSync(SPLITS_PATH, 'utf8')) as SplitsFile;
-  const queries = splits.queries.filter((q) => q.split === split);
+  const allSplitQueries = splits.queries.filter((q) => q.split === split);
+  const queries = limit ? allSplitQueries.slice(0, limit) : allSplitQueries;
 
   const splitCacheDir = path.join(CACHE_ROOT, split);
   fs.mkdirSync(splitCacheDir, { recursive: true });
 
   const cachedCount = queries.filter((q) =>
-    fs.existsSync(path.join(splitCacheDir, `${q.number}.json`)),
+    readCachedLlmResult(path.join(splitCacheDir, `${q.number}.json`)) !== null,
   ).length;
   const remainingCount = queries.length - cachedCount;
 
   const usage = loadDailyUsage();
-  console.log(`=== TriageProof Evaluation (${split.toUpperCase()} split) ===`);
-  console.log(`Queries: ${queries.length} total (${cachedCount} cached, ${remainingCount} remaining)`);
-  console.log(
-    `Call budget: 3-4 calls/query -> ${remainingCount * 3}-${remainingCount * 4} calls needed.`,
-  );
+  console.log(`=== TriageProof Evaluation (${split.toUpperCase()} split${limit ? `, limit=${limit}` : ''}) ===`);
+  console.log(`Queries: ${queries.length} selected of ${allSplitQueries.length} (${cachedCount} cached, ${remainingCount} remaining)`);
+  console.log(`Call budget: 3-4 calls/query -> ${remainingCount * 3}-${remainingCount * 4} calls needed.`);
   console.log(
     `Daily Gemini usage: ${usage.callsUsed}/${DAILY_SAFE_CALL_CAP} safe cap (500 RPD limit, 12 RPM pacing, 250K TPM limit).`,
   );
 
-  // Verify zero leakage before running
   const allQueryNums = new Set(splits.queries.map((q) => q.number));
   for (const p of snapshot.pool) {
     const pLeak = checkPoolItemLeakage(p, allQueryNums);
@@ -185,13 +245,14 @@ async function main() {
   }
   const pacedLlm = new PacedResumableLLM(gemini, usage);
 
-  const results: Array<{ queryNum: number; expectedOrig: number; labels: string[]; result: TriageResult }> = [];
+  const llmRows: Array<{ queryNum: number; expectedOrig: number; result: TriageResult }> = [];
+  const fallbackRows: Array<{ queryNum: number; expectedOrig: number; result: TriageResult }> = [];
 
   for (const q of queries) {
     const cacheFile = path.join(splitCacheDir, `${q.number}.json`);
-    if (fs.existsSync(cacheFile)) {
-      const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8')) as TriageResult;
-      results.push({ queryNum: q.number, expectedOrig: q.groundTruthOriginalNumber, labels: q.labels, result: cached });
+    const cached = readCachedLlmResult(cacheFile);
+    if (cached) {
+      llmRows.push({ queryNum: q.number, expectedOrig: q.groundTruthOriginalNumber, result: cached });
       continue;
     }
 
@@ -212,12 +273,20 @@ async function main() {
         llm: pacedLlm,
       });
 
-      // Only cache if it ran in LLM mode (so quota-exhausted baseline fallbacks don't poison cache)
-      if (res.mode === 'llm') {
-        fs.writeFileSync(cacheFile, JSON.stringify(res, null, 2));
-        results.push({ queryNum: q.number, expectedOrig: q.groundTruthOriginalNumber, labels: q.labels, result: res });
+      if (isCleanLlmResult(res)) {
+        const entry: CachedEvalEntry = {
+          cacheVersion: 2,
+          executionMode: 'llm',
+          cachedAt: new Date().toISOString(),
+          result: res,
+        };
+        fs.writeFileSync(cacheFile, JSON.stringify(entry, null, 2));
+        llmRows.push({ queryNum: q.number, expectedOrig: q.groundTruthOriginalNumber, result: res });
       } else {
-        console.warn(`Stopping eval cleanly: query #${q.number} fell back (${res.fallbackReason}).`);
+        fallbackRows.push({ queryNum: q.number, expectedOrig: q.groundTruthOriginalNumber, result: res });
+        console.warn(
+          `Query #${q.number} fell back (${res.fallbackReason ?? 'partial fallback'}) — NOT cached. Stopping eval cleanly.`,
+        );
         break;
       }
     } catch (err) {
@@ -229,66 +298,97 @@ async function main() {
     }
   }
 
-  if (results.length === 0) {
-    console.log('No completed LLM results to summarize yet.');
-    return;
+  // Audit cache directory to prove zero fallback entries stored
+  const cacheFiles = fs.readdirSync(splitCacheDir).filter((f) => f.endsWith('.json'));
+  let invalidCacheEntries = 0;
+  for (const f of cacheFiles) {
+    if (readCachedLlmResult(path.join(splitCacheDir, f)) === null) {
+      invalidCacheEntries++;
+    }
   }
+  console.log(`\nCache audit (${splitCacheDir}): ${cacheFiles.length} files, ${invalidCacheEntries} non-LLM/fallback entries.`);
 
-  let r1 = 0;
-  let r3 = 0;
+  const llmRecall = computeRecallMetrics(llmRows);
+  const fallbackRecall = computeRecallMetrics(fallbackRows);
+
   let totalClaims = 0;
   let rejectedClaims = 0;
   const latencies: number[] = [];
   const tokens: number[] = [];
-  const failures: Array<{ query: number; expected: number; gotTop3: number[] }> = [];
+  const agentLatencies = new Map<string, number[]>();
 
-  for (const row of results) {
-    const topNums = row.result.duplicates.map((d) => d.number);
-    if (topNums[0] === row.expectedOrig) r1++;
-    if (topNums.slice(0, 3).includes(row.expectedOrig)) {
-      r3++;
-    } else if (failures.length < 5) {
-      failures.push({ query: row.queryNum, expected: row.expectedOrig, gotTop3: topNums.slice(0, 3) });
-    }
-
+  for (const row of llmRows) {
     totalClaims += row.result.verification.totalClaims;
     rejectedClaims += row.result.verification.rejectedCount;
     latencies.push(row.result.metrics.totalLatencyMs);
     tokens.push(row.result.metrics.tokensUsed);
+
+    for (const ev of row.result.trace) {
+      const key = `${ev.agent}:${ev.action}`;
+      const arr = agentLatencies.get(key) ?? [];
+      arr.push(ev.latencyMs);
+      agentLatencies.set(key, arr);
+    }
   }
 
-  const n = results.length;
-  const r1CI = wilsonInterval(r1, n);
-  const r3CI = wilsonInterval(r3, n);
+  const perAgentLatencyMs: Record<string, { p50: number; p95: number }> = {};
+  for (const [key, vals] of agentLatencies.entries()) {
+    perAgentLatencyMs[key] = { p50: percentile(vals, 50), p95: percentile(vals, 95) };
+  }
+
   const summary = {
     split,
+    limit: limit ?? null,
     promptConfigHash,
     forcedRerun: forcedRerunRecorded,
-    evaluatedQueries: n,
-    totalSplitQueries: queries.length,
-    recallAt1: { count: r1, total: n, ...r1CI },
-    recallAt3: { count: r3, total: n, ...r3CI },
+    totalSelectedQueries: queries.length,
     classificationAccuracy: 'not evaluated',
-    verifierRejectionRate: totalClaims > 0 ? Number((rejectedClaims / totalClaims).toFixed(4)) : 0,
-    totalClaims,
-    rejectedClaims,
-    latencyMs: { p50: percentile(latencies, 50), p95: percentile(latencies, 95) },
-    tokensPerRun: { p50: percentile(tokens, 50), p95: percentile(tokens, 95) },
-    peakObservedTpm: pacedLlm.getPeakTokensPerMinute(),
-    failures,
+    llmCompleted: {
+      ...llmRecall,
+      verifierRejectionRate: totalClaims > 0 ? Number((rejectedClaims / totalClaims).toFixed(4)) : 0,
+      totalClaims,
+      rejectedClaims,
+      latencyMs: { p50: percentile(latencies, 50), p95: percentile(latencies, 95) },
+      perAgentLatencyMs,
+      tokensPerRun: { p50: percentile(tokens, 50), p95: percentile(tokens, 95) },
+      peakObservedTpm: pacedLlm.getPeakTokensPerMinute(),
+    },
+    fallbackQueries: {
+      ...fallbackRecall,
+      reasons: fallbackRows.map((r) => ({
+        query: r.queryNum,
+        reason: r.result.fallbackReason ?? 'unknown',
+      })),
+    },
   };
 
-  const outPath = path.resolve(process.cwd(), 'data', `eval-results-${split}.json`);
-  fs.writeFileSync(outPath, JSON.stringify(summary, null, 2));
+  if (!limit) {
+    const outPath = path.resolve(process.cwd(), 'data', `eval-results-${split}.json`);
+    fs.writeFileSync(outPath, JSON.stringify(summary, null, 2));
+    console.log(`Saved summary to ${outPath}`);
+  }
 
-  console.log(`\n=== Results (${n}/${queries.length} ${split} queries) ===`);
-  console.log(`Recall@1: ${r1}/${n} (${(r1CI.proportion * 100).toFixed(1)}%, 95% CI [${(r1CI.lower * 100).toFixed(1)}%, ${(r1CI.upper * 100).toFixed(1)}%])`);
-  console.log(`Recall@3: ${r3}/${n} (${(r3CI.proportion * 100).toFixed(1)}%, 95% CI [${(r3CI.lower * 100).toFixed(1)}%, ${(r3CI.upper * 100).toFixed(1)}%])`);
-  console.log(`Classification accuracy: not evaluated`);
-  console.log(`Verifier rejection rate: ${rejectedClaims}/${totalClaims} (${(summary.verifierRejectionRate * 100).toFixed(1)}%)`);
-  console.log(`Latency: p50=${summary.latencyMs.p50}ms, p95=${summary.latencyMs.p95}ms`);
-  console.log(`Tokens/run: p50=${summary.tokensPerRun.p50}, p95=${summary.tokensPerRun.p95} | Peak TPM=${summary.peakObservedTpm} (limit: 250,000)`);
-  console.log(`Saved summary to ${outPath}`);
+  console.log(`\n=== LLM-Completed (${llmRecall.count}/${queries.length}) ===`);
+  if (llmRecall.count > 0) {
+    console.log(
+      `Recall@1: ${llmRecall.recallAt1.count}/${llmRecall.count} (${(llmRecall.recallAt1.proportion * 100).toFixed(1)}%, 95% CI [${(llmRecall.recallAt1.lower * 100).toFixed(1)}%, ${(llmRecall.recallAt1.upper * 100).toFixed(1)}%])`,
+    );
+    console.log(
+      `Recall@3: ${llmRecall.recallAt3.count}/${llmRecall.count} (${(llmRecall.recallAt3.proportion * 100).toFixed(1)}%, 95% CI [${(llmRecall.recallAt3.lower * 100).toFixed(1)}%, ${(llmRecall.recallAt3.upper * 100).toFixed(1)}%])`,
+    );
+    console.log(`Verifier rejection rate: ${rejectedClaims}/${totalClaims}`);
+    console.log(`Run latency: p50=${summary.llmCompleted.latencyMs.p50}ms, p95=${summary.llmCompleted.latencyMs.p95}ms`);
+    console.log('Per-agent latency (ms):');
+    for (const [k, v] of Object.entries(perAgentLatencyMs)) {
+      console.log(`  ${k}: p50=${v.p50}ms, p95=${v.p95}ms`);
+    }
+    console.log(`Tokens/run: p50=${summary.llmCompleted.tokensPerRun.p50}, p95=${summary.llmCompleted.tokensPerRun.p95} | Peak TPM=${summary.llmCompleted.peakObservedTpm}`);
+  }
+
+  console.log(`\n=== Fallback Queries (${fallbackRecall.count}/${queries.length}) ===`);
+  if (fallbackRecall.count > 0) {
+    console.log(`Fallback Recall@1: ${fallbackRecall.recallAt1.count}/${fallbackRecall.count}, Recall@3: ${fallbackRecall.recallAt3.count}/${fallbackRecall.count}`);
+  }
 }
 
 main().catch((err) => {

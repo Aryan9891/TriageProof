@@ -37,8 +37,8 @@ export interface OrchestratorInput {
 
 const DEFAULT_BUDGETS: RunBudgets = {
   maxSteps: 10,
-  maxTokens: 12000,
-  maxTimeMs: 25000,
+  maxTokens: 20000,
+  maxTimeMs: 55000,
 };
 
 function recordTrace(
@@ -174,7 +174,7 @@ export async function runTriageOrchestrator(input: OrchestratorInput): Promise<T
           input.llm,
           input.issue.title,
           input.issue.body,
-          Math.min(7000, remainingTimeMs()),
+          Math.min(12000, remainingTimeMs()),
         );
         return {
           classification: res.result,
@@ -254,7 +254,7 @@ export async function runTriageOrchestrator(input: OrchestratorInput): Promise<T
         input.issue.body,
         bm25Out.hits,
         poolByNumber,
-        Math.min(7000, remainingTimeMs()),
+        Math.min(25000, remainingTimeMs()),
       );
       duplicates = reranked.duplicates;
       recordTrace(
@@ -311,7 +311,7 @@ export async function runTriageOrchestrator(input: OrchestratorInput): Promise<T
           duplicates,
           templateCheck: tplOut.res,
           feedback,
-          timeoutMs: Math.min(8000, remainingTimeMs()),
+          timeoutMs: Math.min(15000, remainingTimeMs()),
         });
         draft = drafted.draft;
         recordTrace(
