@@ -12,7 +12,8 @@ const PROMPT_FILES = [
 ];
 
 export interface TestRunLock {
-  timestamp: string;
+  frozenAt: string;
+  firstTestCallAt: string | null;
   promptConfigHash: string;
   model: string;
   forcedRerun: boolean;
@@ -48,12 +49,13 @@ export function acquireTestRunLock(params: {
       return {
         allowed: false,
         lock: existing,
-        reason: `Test split is locked by ${lockPath} (created ${existing.timestamp}, hash ${existing.promptConfigHash}). Pass --force-rerun to override.`,
+        reason: `Test split is locked by ${lockPath} (frozenAt=${existing.frozenAt}, firstTestCallAt=${existing.firstTestCallAt ?? 'none'}, hash=${existing.promptConfigHash}). Pass --force-rerun to override.`,
       };
     }
 
     const updated: TestRunLock = {
-      timestamp: new Date().toISOString(),
+      frozenAt: existing.frozenAt ?? new Date().toISOString(),
+      firstTestCallAt: existing.firstTestCallAt ?? null,
       promptConfigHash,
       model,
       forcedRerun: true,
@@ -63,7 +65,8 @@ export function acquireTestRunLock(params: {
   }
 
   const created: TestRunLock = {
-    timestamp: new Date().toISOString(),
+    frozenAt: new Date().toISOString(),
+    firstTestCallAt: null,
     promptConfigHash,
     model,
     forcedRerun: false,
@@ -71,4 +74,13 @@ export function acquireTestRunLock(params: {
   fs.mkdirSync(path.dirname(lockPath), { recursive: true });
   fs.writeFileSync(lockPath, JSON.stringify(created, null, 2));
   return { allowed: true, lock: created };
+}
+
+export function markFirstTestCall(lockPath: string): void {
+  if (!fs.existsSync(lockPath)) return;
+  const existing = JSON.parse(fs.readFileSync(lockPath, 'utf8')) as TestRunLock;
+  if (existing.firstTestCallAt === null) {
+    existing.firstTestCallAt = new Date().toISOString();
+    fs.writeFileSync(lockPath, JSON.stringify(existing, null, 2));
+  }
 }

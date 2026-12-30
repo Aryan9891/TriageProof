@@ -11,7 +11,7 @@ import {
 import { checkPoolItemLeakage, checkQueryLeakage } from '@/eval/leakage';
 import { percentile, wilsonInterval } from '@/eval/metrics';
 import type { SnapshotFile, SplitsFile } from '@/eval/snapshot-types';
-import { acquireTestRunLock, computePromptConfigHash } from '@/eval/test-lock';
+import { acquireTestRunLock, computePromptConfigHash, markFirstTestCall } from '@/eval/test-lock';
 import { runTriageOrchestrator } from '@/orchestrator/runner';
 import type { TriageResult } from '@/types/triage';
 
@@ -259,7 +259,12 @@ async function main() {
     maxTransientRetries: 3,
     circuitBreakerThreshold: 5,
     circuitCooldownMs: 60_000,
-    onBeforeAttempt: (info) => tracker.beforeAttempt(info),
+    onBeforeAttempt: async (info) => {
+      if (split === 'test') {
+        markFirstTestCall(TEST_LOCK_PATH);
+      }
+      await tracker.beforeAttempt(info);
+    },
   });
   if (remainingCount > 0 && !gemini.isConfigured()) {
     console.error('GEMINI_API_KEY is not set in environment. Set it before running live eval.');

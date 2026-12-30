@@ -68,19 +68,30 @@ Set optional server-side environment variables in `.env.local` (never commit `.e
 
 ## Evaluation (`microsoft/TypeScript`, Apache-2.0)
 
-> *Evaluation numbers will be populated after the paced `dev` and frozen `test` runs complete.*
+> *Generated programmatically from `data/splits.json`, `data/test-run.lock`, `data/eval-results-dev.json`, and `data/eval-results-test.json` via `npx tsx src/eval/render-docs.ts`.*
 
 - **Dataset**: Stratified snapshot from `microsoft/TypeScript` (`Apache-2.0`), handles stripped, closing duplicate-pointer comments and cross-references removed, per-query candidate pool restricted strictly to issues created before the query (`>= 1,000` older distractors). Raw issue text belongs to its GitHub authors and is accessed via the official GitHub REST API (not committed to git).
-- **Test-Split Freeze**: `data/test-run.lock` records the SHA-256 `promptConfigHash` (`<TBD>`) and timestamp on the first `--split test` run.
+
+<!-- EVAL_RESULTS_START -->
+- **Pool & Split Summary**: 3673 issues (2014-07-15 to 2026-11-07); per-query candidates: min=2149, median=3389, max=3673; chance R@1=0.029%, R@3=0.088%; splits: 39 dev / 79 test
+- **Test-Split Lock (`data/test-run.lock`)**: `188728b2511cdcf7e6a77eb1e1c6daaf7fffd71024efcd7516ab1eff8443aa5f` (frozenAt: `undefined`, firstTestCallAt: `not yet run`, forcedRerun: `false`)
 - **Classification Accuracy**: `classification not evaluated` (repo labels are not stored as ground truth).
+- **Run Counts**: Dev (39/39 LLM, 0 fallback) | Test (`<pending>`)
 
-| System | Dev Recall@1 | Dev Recall@3 | Test Recall@1 | Test Recall@3 | p50 / p95 Latency | Tokens/Run (p50/p95) | Verifier Rejection Rate |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **BM25 + Rules Baseline** | `<TBD>` | `<TBD>` | `<TBD>` | `<TBD>` | `<TBD>` | `0` | `<TBD>` |
-| **TriageProof (LLM + Verifier)** | `<TBD>` | `<TBD>` | `<TBD>` | `<TBD>` | `<TBD>` | `<TBD>` | `<TBD>` |
+| Split | System | Recall@1 (95% Wilson CI) | Recall@3 (95% Wilson CI) | Latency p50 / p95 | Tokens/Run p50 / p95 | Verifier Rejection |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Dev** | TriageProof (LLM-completed) | 10/39 (25.6%, [14.6%, 41.1%]) | 14/39 (35.9%, [22.7%, 51.6%]) | 16265 / 34712 ms | 6416 / 7907 | 0/39 (0.0%) |
+| **Dev** | Fallback Queries | `0 fallback` | `0 fallback` | — | 0 | — |
+| **Test** | TriageProof (LLM-completed) | `<pending>` | `<pending>` | `<pending>` | `<pending>` | `<pending>` |
+| **Test** | Fallback Queries | `0 fallback` | `0 fallback` | — | 0 | — |
 
-### Failure Cases & Limitations
-- `<TBD after eval runs>`
+### Sample Failure Cases (from JSON)
+- Query `#51449`: expected `#47204`, got top-3 `[#50953, #43076, #43135]`
+- Query `#62100`: expected `#12936`, got top-3 `[#60944, #61214, #57260]`
+- Query `#61361`: expected `#47150`, got top-3 `[#43208, #57387, #60914]`
+- Query `#61701`: expected `#31404`, got top-3 `[#47971, #52549, #61126]`
+- Query `#63655`: expected `#38663`, got top-3 `[#48136, #57272, #47826]`
+<!-- EVAL_RESULTS_END -->
 
 ---
 

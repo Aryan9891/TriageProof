@@ -49,7 +49,30 @@ sequenceDiagram
 - **Malformed JSON**: Stripped of markdown fences, repaired once via a repair prompt, then safely falls back to baseline mode.
 - **Hallucinated Citations**: `verifyDraftDeterministically` checks in code that every cited `#N` exists in the retrieved pool/query and every `quotedText` is a normalized substring of the cited issue; unverified inline links are masked as `[unverified: #N]`.
 
-## 4. Scaling Plan & Future Work
+## 4. Measured Evaluation Summary
+
+<!-- EVAL_RESULTS_START -->
+- **Pool & Split Summary**: 3673 issues (2014-07-15 to 2026-11-07); per-query candidates: min=2149, median=3389, max=3673; chance R@1=0.029%, R@3=0.088%; splits: 39 dev / 79 test
+- **Test-Split Lock (`data/test-run.lock`)**: `188728b2511cdcf7e6a77eb1e1c6daaf7fffd71024efcd7516ab1eff8443aa5f` (frozenAt: `undefined`, firstTestCallAt: `not yet run`, forcedRerun: `false`)
+- **Classification Accuracy**: `classification not evaluated` (repo labels are not stored as ground truth).
+- **Run Counts**: Dev (39/39 LLM, 0 fallback) | Test (`<pending>`)
+
+| Split | System | Recall@1 (95% Wilson CI) | Recall@3 (95% Wilson CI) | Latency p50 / p95 | Tokens/Run p50 / p95 | Verifier Rejection |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Dev** | TriageProof (LLM-completed) | 10/39 (25.6%, [14.6%, 41.1%]) | 14/39 (35.9%, [22.7%, 51.6%]) | 16265 / 34712 ms | 6416 / 7907 | 0/39 (0.0%) |
+| **Dev** | Fallback Queries | `0 fallback` | `0 fallback` | — | 0 | — |
+| **Test** | TriageProof (LLM-completed) | `<pending>` | `<pending>` | `<pending>` | `<pending>` | `<pending>` |
+| **Test** | Fallback Queries | `0 fallback` | `0 fallback` | — | 0 | — |
+
+### Sample Failure Cases (from JSON)
+- Query `#51449`: expected `#47204`, got top-3 `[#50953, #43076, #43135]`
+- Query `#62100`: expected `#12936`, got top-3 `[#60944, #61214, #57260]`
+- Query `#61361`: expected `#47150`, got top-3 `[#43208, #57387, #60914]`
+- Query `#61701`: expected `#31404`, got top-3 `[#47971, #52549, #61126]`
+- Query `#63655`: expected `#38663`, got top-3 `[#48136, #57272, #47826]`
+<!-- EVAL_RESULTS_END -->
+
+## 5. Scaling Plan & Future Work
 
 - **Current**: Single-instance in-memory per-IP rate limiter, 10-minute run cache, and daily LLM call cap (`400`), backed by circuit breaker + baseline fallback.
 - **Future Work** *(not built)*:
