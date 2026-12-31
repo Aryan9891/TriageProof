@@ -23,5 +23,5 @@
 ## Segment 3: Leakage-Free Evaluation & Closing (2:00 – 3:00)
 - **Visual**: Show `README.md` evaluation table, `data/test-run.lock`, and `ARCHITECTURE.md` Mermaid diagram.
 - **Line 8 (2:00–2:22)**: We evaluated TriageProof on a stratified, leakage-checked snapshot of three thousand six hundred seventy-three issues from Microsoft TypeScript, ensuring every candidate issue was created strictly before the query.
-- **Line 9 (2:22–2:42)**: On the seventy-nine test queries, TriageProof improved Recall at 1 from ten point one percent to twenty-six point six percent, and Recall at 3 from fifteen point two percent to thirty point four percent, while the verifier rejected and redrafted three of seventy drafts.
+- **Line 9 (2:22–2:42)**: On the seventy-nine test queries, TriageProof improved Recall at 1 from ten point one percent to twenty-six point six percent, and Recall at 3 from fifteen point two percent to thirty point four percent, while the verifier flagged seven queries for redrafting across eighty-seven claim checks, leaving three rejected claims.
 - **Line 10 (2:42–3:00)**: TriageProof is live at triageproof dot vercel dot app, and all code, tests, and evaluation scripts are open source on GitHub. Thanks for watching.

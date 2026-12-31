@@ -99,19 +99,27 @@ npx tsx src/eval/render-docs.ts
 
 | Split | System | Recall@1 (95% Wilson CI) | Recall@3 (95% Wilson CI) | K=50 Ceiling | Latency p50 / p95 | Tokens/Run p50 / p95 | Verifier Rejection |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Dev** (n=39) | BM25 Baseline (no LLM) | 6/39 (15.4%, [7.2%, 29.7%]) | 7/39 (17.9%, [9.0%, 32.7%]) | 18/39 (46.2%, [31.6%, 61.4%]) | 15.33 / 26.57 ms | 0 | — |
+| **Dev** (n=39) | BM25 Baseline (no LLM) | 6/39 (15.4%, [7.2%, 29.7%]) | 7/39 (17.9%, [9.0%, 32.7%]) | 18/39 (46.2%, [31.6%, 61.4%]) | 16.89 / 29.31 ms | 0 | — |
 | **Dev** (n=39) | TriageProof (LLM-completed) | 10/39 (25.6%, [14.6%, 41.1%]) | 14/39 (35.9%, [22.7%, 51.6%]) | 18/39 (46.2%, [31.6%, 61.4%]) | 16265 / 34712 ms | 6416 / 7907 | 0/39 (0.0%) |
-| **Test** (n=79) | BM25 Baseline (no LLM) | 8/79 (10.1%, [5.2%, 18.7%]) | 12/79 (15.2%, [8.9%, 24.7%]) | 30/79 (38.0%, [28.1%, 49.0%]) | 13.55 / 24.15 ms | 0 | — |
+| **Test** (n=79) | BM25 Baseline (no LLM) | 8/79 (10.1%, [5.2%, 18.7%]) | 12/79 (15.2%, [8.9%, 24.7%]) | 30/79 (38.0%, [28.1%, 49.0%]) | 14.1 / 26.67 ms | 0 | — |
 | **Test** (n=79) | TriageProof (LLM-completed) | 21/79 (26.6%, [18.1%, 37.2%]) | 24/79 (30.4%, [21.3%, 41.2%]) | 30/79 (38.0%, [28.1%, 49.0%]) | 16148 / 28665 ms | 6380 / 7942 | 3/87 (3.5%) |
 | **Test** | Fallback Queries (0) | — | — | — | — | 0 | — |
 
 - **Interval Comparison (Test Split)**: Wilson 95% CIs between BM25 and TriageProof **overlap** on Recall@1 and **overlap** on Recall@3.
 
+### Paired Comparison vs BM25 (Exact McNemar Test, Both Samples Are Small)
+| Split & Metric | Both Hit | Only TriageProof Hit | Only BM25 Hit | Neither Hit | Exact McNemar p-value |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| **Dev Recall@1** (n=39) | 5 | 5 | 1 | 28 | `0.2188` |
+| **Dev Recall@3** (n=39) | 7 | 7 | 0 | 25 | `0.0156` |
+| **Test Recall@1** (n=79) | 8 | 13 | 0 | 58 | `0.0002` |
+| **Test Recall@3** (n=79) | 12 | 12 | 0 | 55 | `0.0005` |
+
 ### Limits & Failure Cases
-- **Small Sample Sizes**: `n = 39` (dev) and `n = 79` (test) yield wide Wilson 95% intervals.
+- **Small Sample Sizes**: Both `n = 39` (dev) and `n = 79` (test) are small samples, yielding wide Wilson 95% intervals.
 - **Noisy Labels**: Issue type classification accuracy is not evaluated because historical GitHub labels are noisy and not stored as ground truth.
 - **Free-Tier Quota**: Gemini `gemini-3.5-flash-lite` free tier (`15 RPM`, `250K TPM`, `500 RPD`) required resuming the test split across daily quota resets (peak observed TPM: `27883` dev, `29275` test).
-- **Verifier Activity**: Rejected `0/39` claims on dev and `3/87` claims on test (3 of 70 drafts rejected and redrafted during test execution).
+- **Verifier Trace Activity**: On dev (39 queries): `39` final claim checks, `0` claims rejected, `0` queries with a rejection, `0` redrafts. On test (79 queries): `87` final claim checks, `3` claims still rejected after retry, `7` queries with at least one rejection, and `7` redrafts followed.
 
 #### Sample Test Misses (from `data/eval-results-test.json`)
 - Query `#62014`: expected `#56738`, got top-3 `[#52626, #61255, #37601]`
