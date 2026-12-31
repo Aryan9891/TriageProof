@@ -1,0 +1,7 @@
+{
+  "frozenAt": "2026-12-30T22:07:11.135Z",
+  "firstTestCallAt": "2026-12-30T22:07:11.351Z",
+  "promptConfigHash": "188728b2511cdcf7e6a77eb1e1c6daaf7fffd71024efcd7516ab1eff8443aa5f",
+  "model": "gemini-3.5-flash-lite",
+  "forcedRerun": true
+}

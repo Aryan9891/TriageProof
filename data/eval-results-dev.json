@@ -1,0 +1,137 @@
+{
+  "split": "dev",
+  "limit": null,
+  "promptConfigHash": "188728b2511cdcf7e6a77eb1e1c6daaf7fffd71024efcd7516ab1eff8443aa5f",
+  "forcedRerun": false,
+  "totalSelectedQueries": 39,
+  "classificationAccuracy": "not evaluated",
+  "llmCompleted": {
+    "count": 39,
+    "recallAt1": {
+      "count": 10,
+      "total": 39,
+      "proportion": 0.2564,
+      "lower": 0.1457,
+      "upper": 0.4108
+    },
+    "recallAt3": {
+      "count": 14,
+      "total": 39,
+      "proportion": 0.359,
+      "lower": 0.2274,
+      "upper": 0.5158
+    },
+    "failures": [
+      {
+        "query": 51449,
+        "expected": 47204,
+        "gotTop3": [
+          50953,
+          43076,
+          43135
+        ]
+      },
+      {
+        "query": 62100,
+        "expected": 12936,
+        "gotTop3": [
+          60944,
+          61214,
+          57260
+        ]
+      },
+      {
+        "query": 61361,
+        "expected": 47150,
+        "gotTop3": [
+          43208,
+          57387,
+          60914
+        ]
+      },
+      {
+        "query": 61701,
+        "expected": 31404,
+        "gotTop3": [
+          47971,
+          52549,
+          61126
+        ]
+      },
+      {
+        "query": 63655,
+        "expected": 38663,
+        "gotTop3": [
+          48136,
+          57272,
+          47826
+        ]
+      }
+    ],
+    "verifierRejectionRate": 0,
+    "totalClaims": 39,
+    "rejectedClaims": 0,
+    "latencyMs": {
+      "p50": 16265,
+      "p95": 34712
+    },
+    "perAgentLatencyMs": {
+      "security-guard:scan_prompt_injection": {
+        "p50": 0,
+        "p95": 0.7
+      },
+      "planner:build_execution_plan": {
+        "p50": 0,
+        "p95": 0
+      },
+      "template-checker:check_templates": {
+        "p50": 0,
+        "p95": 0.1
+      },
+      "duplicate-finder:bm25_retrieve": {
+        "p50": 294.3,
+        "p95": 426.4
+      },
+      "classifier:classify_issue": {
+        "p50": 4933.6,
+        "p95": 23442.6
+      },
+      "duplicate-finder:llm_rerank": {
+        "p50": 5756.4,
+        "p95": 14839
+      },
+      "drafter:draft_reply": {
+        "p50": 4977,
+        "p95": 18125
+      },
+      "verifier:verify_claims": {
+        "p50": 0.1,
+        "p95": 0.3
+      }
+    },
+    "tokensPerRun": {
+      "p50": 6416,
+      "p95": 7907
+    },
+    "peakObservedTpm": 27883
+  },
+  "fallbackQueries": {
+    "count": 0,
+    "recallAt1": {
+      "count": 0,
+      "total": 0,
+      "proportion": 0,
+      "lower": 0,
+      "upper": 0
+    },
+    "recallAt3": {
+      "count": 0,
+      "total": 0,
+      "proportion": 0,
+      "lower": 0,
+      "upper": 0
+    },
+    "failures": [],
+    "reasons": []
+  }
+}
