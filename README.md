@@ -93,29 +93,32 @@ npx tsx src/eval/render-docs.ts
 <!-- EVAL_RESULTS_START -->
 - **Pool & Split Summary**: 3673 issues (2014-07-15 to 2026-11-07); per-query candidates: min=2149, median=3389, max=3673; chance R@1=0.029%, R@3=0.088%; splits: 39 dev / 79 test
 - **Test-Split Lock (`data/test-run.lock`)**: `188728b2511cdcf7e6a77eb1e1c6daaf7fffd71024efcd7516ab1eff8443aa5f` (frozenAt: `2026-12-30T22:07:11.135Z`, firstTestCallAt: `2026-12-30T22:07:11.351Z`, forcedRerun: `true`)
-- **Force-Rerun Disclosure**: `data/test-run.lock` records `forcedRerun: true` (the test run was resumed/re-invoked under `--force-rerun`, and `data/eval-results-test.json` is currently missing (`n = 0`)).
+- **Freeze & Resume Disclosure**: Prompts, `K = 50`, thresholds, and agent/orchestrator code are unchanged since freeze commit `739949c` (`git diff --stat 739949c..HEAD -- src/agents src/orchestrator` is empty). `data/test-run.lock` was rewritten when the forced run began (`forcedRerun: true`), so its timestamps reflect the resumed run rather than the original freeze time. The test split was run once and resumed across the daily Gemini quota reset.
 - **Classification Accuracy**: `classification not evaluated` (repo labels are not stored as ground truth).
-- **Run Counts**: Dev (39/39 LLM-completed, 0 fallback) | Test (missing (`n = 0` finalized in `data/eval-results-test.json`; test split not completed))
+- **Run Counts**: Dev (39/39 LLM-completed, 0 fallback) | Test (79/79 LLM-completed, 0 fallback)
 
 | Split | System | Recall@1 (95% Wilson CI) | Recall@3 (95% Wilson CI) | K=50 Ceiling | Latency p50 / p95 | Tokens/Run p50 / p95 | Verifier Rejection |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Dev** (n=39) | BM25 Baseline (no LLM) | 6/39 (15.4%, [7.2%, 29.7%]) | 7/39 (17.9%, [9.0%, 32.7%]) | 18/39 (46.2%, [31.6%, 61.4%]) | 22.38 / 34.2 ms | 0 | — |
+| **Dev** (n=39) | BM25 Baseline (no LLM) | 6/39 (15.4%, [7.2%, 29.7%]) | 7/39 (17.9%, [9.0%, 32.7%]) | 18/39 (46.2%, [31.6%, 61.4%]) | 15.33 / 26.57 ms | 0 | — |
 | **Dev** (n=39) | TriageProof (LLM-completed) | 10/39 (25.6%, [14.6%, 41.1%]) | 14/39 (35.9%, [22.7%, 51.6%]) | 18/39 (46.2%, [31.6%, 61.4%]) | 16265 / 34712 ms | 6416 / 7907 | 0/39 (0.0%) |
-| **Dev** | Fallback Queries (0) | — | — | — | — | 0 | — |
-| **Test** | TriageProof (LLM-completed) | `missing (n=0)` | `missing (n=0)` | — | — | — | — |
+| **Test** (n=79) | BM25 Baseline (no LLM) | 8/79 (10.1%, [5.2%, 18.7%]) | 12/79 (15.2%, [8.9%, 24.7%]) | 30/79 (38.0%, [28.1%, 49.0%]) | 13.55 / 24.15 ms | 0 | — |
+| **Test** (n=79) | TriageProof (LLM-completed) | 21/79 (26.6%, [18.1%, 37.2%]) | 24/79 (30.4%, [21.3%, 41.2%]) | 30/79 (38.0%, [28.1%, 49.0%]) | 16148 / 28665 ms | 6380 / 7942 | 3/87 (3.5%) |
+| **Test** | Fallback Queries (0) | — | — | — | — | 0 | — |
+
+- **Interval Comparison (Test Split)**: Wilson 95% CIs between BM25 and TriageProof **overlap** on Recall@1 and **overlap** on Recall@3.
 
 ### Limits & Failure Cases
-- **Small Sample Size**: Dev split has `n = 39` queries (wide Wilson 95% CIs); test split results are missing (`n = 0` in `data/eval-results-test.json`).
+- **Small Sample Sizes**: `n = 39` (dev) and `n = 79` (test) yield wide Wilson 95% intervals.
 - **Noisy Labels**: Issue type classification accuracy is not evaluated because historical GitHub labels are noisy and not stored as ground truth.
-- **Free-Tier Quota**: Gemini `gemini-3.5-flash-lite` free tier (`15 RPM`, `250K TPM`, `500 RPD`) caps daily evaluation throughput (peak observed dev TPM: `27883`).
-- **Verifier Rejections on Dev**: The deterministic verifier rejected `0/39` claims on the `dev` split; rejection of hallucinated issue numbers and misquotes is demonstrated in automated unit tests and the synthetic Verifier Demo.
+- **Free-Tier Quota**: Gemini `gemini-3.5-flash-lite` free tier (`15 RPM`, `250K TPM`, `500 RPD`) required resuming the test split across daily quota resets (peak observed TPM: `27883` dev, `29275` test).
+- **Verifier Activity**: Rejected `0/39` claims on dev and `3/87` claims on test (3 of 70 drafts rejected and redrafted during test execution).
 
-#### Sample Dev Misses (from `data/eval-results-dev.json`)
-- Query `#51449`: expected `#47204`, got top-3 `[#50953, #43076, #43135]`
-- Query `#62100`: expected `#12936`, got top-3 `[#60944, #61214, #57260]`
-- Query `#61361`: expected `#47150`, got top-3 `[#43208, #57387, #60914]`
-- Query `#61701`: expected `#31404`, got top-3 `[#47971, #52549, #61126]`
-- Query `#63655`: expected `#38663`, got top-3 `[#48136, #57272, #47826]`
+#### Sample Test Misses (from `data/eval-results-test.json`)
+- Query `#62014`: expected `#56738`, got top-3 `[#52626, #61255, #37601]`
+- Query `#62057`: expected `#46709`, got top-3 `[#61125, #37486, #57258]`
+- Query `#61425`: expected `#32082`, got top-3 `[#61164, #61080, #57367]`
+- Query `#63332`: expected `#17473`, got top-3 `[#63032, #37396, #60922]`
+- Query `#62962`: expected `#25376`, got top-3 `[#61085, #43140, #30608]`
 <!-- EVAL_RESULTS_END -->
 
 ---

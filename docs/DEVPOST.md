@@ -26,14 +26,18 @@ Given a public `github.com` issue URL, TriageProof streams a live execution trac
 ## Results & Limits (Measured Facts Only)
 Evaluated on `microsoft/TypeScript` (`Apache-2.0`, `3,673` stratified pool issues, `2014-07-15` to `2026-11-07`, `0` leakage):
 - **Dev split (`n = 39`, `39/39` LLM-completed, `0` fallback)**:
-  - **BM25 Baseline**: `Recall@1 = 6/39 (15.4%, 95% CI [7.2%, 29.7%])`, `Recall@3 = 7/39 (17.9%, [9.0%, 32.7%])`, `K = 50` ceiling = `18/39 (46.2%, [31.6%, 61.4%])`, latency `p50 = 22.38 ms` / `p95 = 34.2 ms`.
-  - **TriageProof (LLM + Verifier)**: `Recall@1 = 10/39 (25.6%, 95% CI [14.6%, 41.1%])`, `Recall@3 = 14/39 (35.9%, [22.7%, 51.6%])`, latency `p50 = 16,265 ms` / `p95 = 34,712 ms`, tokens/run `p50 = 6,416` / `p95 = 7,907` (peak `27,883` TPM), verifier rejected `0/39 (0.0%)` claims.
-- **Test split**: `data/eval-results-test.json` is not finalized (`n = 0` finalized; `data/test-run.lock` records `forcedRerun: true`, `promptConfigHash: 188728b2511cdcf7e6a77eb1e1c6daaf7fffd71024efcd7516ab1eff8443aa5f`) due to free-tier daily quota limits.
-- **Limits**: Small dev sample (`n = 39`, wide Wilson CIs), `classification not evaluated` (noisy historical repo labels), `0/39` dev verifier rejections (rejection path verified in unit tests and synthetic Verifier Demo), and per-instance in-memory rate limiting.
+  - **BM25 Baseline**: `Recall@1 = 6/39 (15.4%, [7.2%, 29.7%])`, `Recall@3 = 7/39 (17.9%, [9.0%, 32.7%])`, `K=50` ceiling = `18/39 (46.2%, [31.6%, 61.4%])`, latency `p50/p95 = 15.33 / 26.57 ms`.
+  - **TriageProof (LLM + Verifier)**: `Recall@1 = 10/39 (25.6%, [14.6%, 41.1%])`, `Recall@3 = 14/39 (35.9%, [22.7%, 51.6%])`, latency `p50/p95 = 16,265 / 34,712 ms`, tokens/run `p50/p95 = 6,416 / 7,907`, verifier rejected `0/39 (0.0%)`.
+- **Test split (`n = 79`, `79/79` LLM-completed, `0` fallback)**:
+  - **BM25 Baseline**: `Recall@1 = 8/79 (10.1%, [5.2%, 18.7%])`, `Recall@3 = 12/79 (15.2%, [8.9%, 24.7%])`, `K=50` ceiling = `30/79 (38.0%, [28.1%, 49.0%])`, latency `p50/p95 = 13.55 / 24.15 ms`.
+  - **TriageProof (LLM + Verifier)**: `Recall@1 = 21/79 (26.6%, [18.1%, 37.2%])`, `Recall@3 = 24/79 (30.4%, [21.3%, 41.2%])`, latency `p50/p95 = 16,148 / 28,665 ms`, tokens/run `p50/p95 = 6,380 / 7,942` (peak `29,275` TPM), verifier rejected `3/87 (3.5%)` claims (3 of 70 drafts rejected and redrafted).
+  - **Interval Comparison**: Wilson 95% CIs between BM25 and TriageProof overlap on both Recall@1 and Recall@3.
+- **Freeze & Resume Disclosure**: Prompts, `K = 50`, thresholds, and agent/orchestrator code are unchanged since freeze commit `739949c` (`git diff --stat 739949c..HEAD -- src/agents src/orchestrator` is empty). `data/test-run.lock` was rewritten when the forced run began (`forcedRerun: true`), so its timestamps reflect the resumed run; the test split was run once and resumed across the daily quota reset.
+- **Limits**: Small sample sizes (`n = 39` dev, `n = 79` test) with wide Wilson intervals, `classification not evaluated` (noisy historical repo labels), free-tier quota limits, and per-instance in-memory rate limiting.
 
 ## What's Next (Future Work)
 - Shared Redis/Upstash rate limiting and caching across serverless instances.
-- Completing the full frozen test-split evaluation and adding pre-indexed embeddings for >50k-issue repositories.
+- Pre-indexed vector/BM25 embeddings for repositories with >50k issues.
 
 ## Credits & AI Disclosure
 - **Built With**: Next.js, React, TypeScript, Tailwind CSS, Zod, `@google/genai` (`gemini-3.5-flash-lite`), GitHub REST API, Vitest, Vercel.

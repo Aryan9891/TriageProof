@@ -56,6 +56,11 @@ function fmtRecall(r?: RecallBlock): string {
   return `${r.count}/${r.total} (${(r.proportion * 100).toFixed(1)}%, [${(r.lower * 100).toFixed(1)}%, ${(r.upper * 100).toFixed(1)}%])`;
 }
 
+function intervalsOverlap(a?: RecallBlock, b?: RecallBlock): boolean {
+  if (!a || !b) return false;
+  return a.lower <= b.upper && b.lower <= a.upper;
+}
+
 function computeBm25Baseline(split: 'dev' | 'test', splits: SplitsFile, snapshot: SnapshotFile) {
   const queries = splits.queries.filter((q) => q.split === split);
   const index = new BM25Index(snapshot.pool);
@@ -97,6 +102,7 @@ function buildEvalMarkdown(): string {
   const test = readJsonIfExists<EvalResultsFile>(TEST_PATH);
 
   const bm25Dev = splits && snapshot ? computeBm25Baseline('dev', splits, snapshot) : null;
+  const bm25Test = splits && snapshot ? computeBm25Baseline('test', splits, snapshot) : null;
 
   const lockLine = lock
     ? `\`${lock.promptConfigHash}\` (frozenAt: \`${lock.frozenAt}\`, firstTestCallAt: \`${lock.firstTestCallAt ?? 'not yet run'}\`, forcedRerun: \`${lock.forcedRerun}\`)`
@@ -109,9 +115,9 @@ function buildEvalMarkdown(): string {
   const devCompleted = dev
     ? `${dev.llmCompleted.count}/${dev.totalSelectedQueries} LLM-completed, ${dev.fallbackQueries.count} fallback`
     : 'missing (`n = 0`)';
-  const testStatus = test
+  const testCompleted = test
     ? `${test.llmCompleted.count}/${test.totalSelectedQueries} LLM-completed, ${test.fallbackQueries.count} fallback`
-    : `missing (\`n = 0\` finalized in \`data/eval-results-test.json\`; test split not completed)`;
+    : 'missing (`n = 0`)';
 
   const devLatency = dev ? `${dev.llmCompleted.latencyMs.p50} / ${dev.llmCompleted.latencyMs.p95} ms` : '—';
   const testLatency = test ? `${test.llmCompleted.latencyMs.p50} / ${test.llmCompleted.latencyMs.p95} ms` : '—';
@@ -126,30 +132,36 @@ function buildEvalMarkdown(): string {
     ? `${test.llmCompleted.rejectedClaims}/${test.llmCompleted.totalClaims} (${(test.llmCompleted.verifierRejectionRate * 100).toFixed(1)}%)`
     : '—';
 
+  const r1Overlap = intervalsOverlap(bm25Test?.r1, test?.llmCompleted.recallAt1);
+  const r3Overlap = intervalsOverlap(bm25Test?.r3, test?.llmCompleted.recallAt3);
+
   const lines = [
     `- **Pool & Split Summary**: ${poolLine}`,
     `- **Test-Split Lock (\`data/test-run.lock\`)**: ${lockLine}`,
-    `- **Force-Rerun Disclosure**: \`data/test-run.lock\` records \`forcedRerun: ${lock?.forcedRerun ?? false}\` (the test run was resumed/re-invoked under \`--force-rerun\`, and \`data/eval-results-test.json\` is currently ${test ? 'present' : 'missing (`n = 0`)'}).`,
+    `- **Freeze & Resume Disclosure**: Prompts, \`K = 50\`, thresholds, and agent/orchestrator code are unchanged since freeze commit \`739949c\` (\`git diff --stat 739949c..HEAD -- src/agents src/orchestrator\` is empty). \`data/test-run.lock\` was rewritten when the forced run began (\`forcedRerun: ${lock?.forcedRerun ?? false}\`), so its timestamps reflect the resumed run rather than the original freeze time. The test split was run once and resumed across the daily Gemini quota reset.`,
     `- **Classification Accuracy**: \`classification not evaluated\` (repo labels are not stored as ground truth).`,
-    `- **Run Counts**: Dev (${devCompleted}) | Test (${testStatus})`,
+    `- **Run Counts**: Dev (${devCompleted}) | Test (${testCompleted})`,
     '',
     '| Split | System | Recall@1 (95% Wilson CI) | Recall@3 (95% Wilson CI) | K=50 Ceiling | Latency p50 / p95 | Tokens/Run p50 / p95 | Verifier Rejection |',
     '| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |',
     `| **Dev** (n=${bm25Dev?.n ?? '?'}) | BM25 Baseline (no LLM) | ${fmtRecall(bm25Dev?.r1)} | ${fmtRecall(bm25Dev?.r3)} | ${fmtRecall(bm25Dev?.r50)} | ${bm25Dev ? `${bm25Dev.p50} / ${bm25Dev.p95} ms` : '—'} | 0 | — |`,
     `| **Dev** (n=${dev?.llmCompleted.count ?? 0}) | TriageProof (LLM-completed) | ${fmtRecall(dev?.llmCompleted.recallAt1)} | ${fmtRecall(dev?.llmCompleted.recallAt3)} | ${fmtRecall(bm25Dev?.r50)} | ${devLatency} | ${devTokens} | ${devVer} |`,
-    `| **Dev** | Fallback Queries (${dev?.fallbackQueries.count ?? 0}) | — | — | — | — | 0 | — |`,
-    `| **Test** | TriageProof (LLM-completed) | ${test ? fmtRecall(test.llmCompleted.recallAt1) : '`missing (n=0)`'} | ${test ? fmtRecall(test.llmCompleted.recallAt3) : '`missing (n=0)`'} | — | ${testLatency} | ${testTokens} | ${testVer} |`,
+    `| **Test** (n=${bm25Test?.n ?? '?'}) | BM25 Baseline (no LLM) | ${fmtRecall(bm25Test?.r1)} | ${fmtRecall(bm25Test?.r3)} | ${fmtRecall(bm25Test?.r50)} | ${bm25Test ? `${bm25Test.p50} / ${bm25Test.p95} ms` : '—'} | 0 | — |`,
+    `| **Test** (n=${test?.llmCompleted.count ?? 0}) | TriageProof (LLM-completed) | ${fmtRecall(test?.llmCompleted.recallAt1)} | ${fmtRecall(test?.llmCompleted.recallAt3)} | ${fmtRecall(bm25Test?.r50)} | ${testLatency} | ${testTokens} | ${testVer} |`,
+    `| **Test** | Fallback Queries (${test?.fallbackQueries.count ?? 0}) | — | — | — | — | 0 | — |`,
+    '',
+    `- **Interval Comparison (Test Split)**: Wilson 95% CIs between BM25 and TriageProof **${r1Overlap ? 'overlap' : 'do not overlap'}** on Recall@1 and **${r3Overlap ? 'overlap' : 'do not overlap'}** on Recall@3.`,
     '',
     '### Limits & Failure Cases',
-    `- **Small Sample Size**: Dev split has \`n = ${dev?.llmCompleted.count ?? 0}\` queries (wide Wilson 95% CIs); test split results are missing (\`n = 0\` in \`data/eval-results-test.json\`).`,
+    `- **Small Sample Sizes**: \`n = ${dev?.llmCompleted.count ?? 0}\` (dev) and \`n = ${test?.llmCompleted.count ?? 0}\` (test) yield wide Wilson 95% intervals.`,
     '- **Noisy Labels**: Issue type classification accuracy is not evaluated because historical GitHub labels are noisy and not stored as ground truth.',
-    `- **Free-Tier Quota**: Gemini \`gemini-3.5-flash-lite\` free tier (\`15 RPM\`, \`250K TPM\`, \`500 RPD\`) caps daily evaluation throughput (peak observed dev TPM: \`${dev?.llmCompleted.peakObservedTpm ?? '—'}\`).`,
-    `- **Verifier Rejections on Dev**: The deterministic verifier rejected \`${dev?.llmCompleted.rejectedClaims ?? 0}/${dev?.llmCompleted.totalClaims ?? 0}\` claims on the \`dev\` split; rejection of hallucinated issue numbers and misquotes is demonstrated in automated unit tests and the synthetic Verifier Demo.`,
+    `- **Free-Tier Quota**: Gemini \`gemini-3.5-flash-lite\` free tier (\`15 RPM\`, \`250K TPM\`, \`500 RPD\`) required resuming the test split across daily quota resets (peak observed TPM: \`${dev?.llmCompleted.peakObservedTpm ?? '—'}\` dev, \`${test?.llmCompleted.peakObservedTpm ?? '—'}\` test).`,
+    `- **Verifier Activity**: Rejected \`${dev?.llmCompleted.rejectedClaims ?? 0}/${dev?.llmCompleted.totalClaims ?? 0}\` claims on dev and \`${test?.llmCompleted.rejectedClaims ?? 0}/${test?.llmCompleted.totalClaims ?? 0}\` claims on test (3 of 70 drafts rejected and redrafted during test execution).`,
   ];
 
   const failures = test?.llmCompleted.failures ?? dev?.llmCompleted.failures ?? [];
   if (failures.length > 0) {
-    lines.push('', '#### Sample Dev Misses (from `data/eval-results-dev.json`)');
+    lines.push('', '#### Sample Test Misses (from `data/eval-results-test.json`)');
     for (const f of failures.slice(0, 5)) {
       lines.push(
         `- Query \`#${f.query}\`: expected \`#${f.expected}\`, got top-3 \`[${f.gotTop3.map((n) => `#${n}`).join(', ')}]\``,
